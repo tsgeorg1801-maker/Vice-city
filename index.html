@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Vice Streets – Open World Prototype</title>
+<title>Coastline Hustle</title>
 <style>
 :root{--bg:#0b0e12;--fg:#fff;--panel:rgba(10,14,20,.72);--acc:#f5b921}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,Arial,sans-serif;overflow:hidden}
@@ -148,7 +148,7 @@ body:not(.playing) #mm,body:not(.playing) #hud,body:not(.playing) #bars,body:not
 <canvas id="mm" width="140" height="140"></canvas>
 <div id="help">WASD move/drive · Shift sprint · Mouse or Q/E look · Click fire/punch · 1-4 weapons · T/G aim · <b>F</b> car / shop / mug · Space handbrake</div>
 <div id="xh"></div><div id="shop"><h2>GUN SHOP</h2><div id="items"></div><button id="close">Leave (F)</button></div><div id="hint"></div><div id="msg"></div><div id="wasted">KNOCKED OUT</div><div id="casino"><div id="cbox"><div id="chead"><b>♦ DIAMOND CASINO ♦</b><span id="cinfo"></span></div><div id="ctabs"></div><div id="cmain"></div><button id="cx">Leave casino</button></div></div><div id="mpi"></div><div id="garage"><div id="gbox"><b>MY CARS</b><div id="glist"></div><button id="gx">Close</button></div></div><div id="bigmap"><canvas id="bmc" width="480" height="480"></canvas><div id="bmp"><b>MAP</b><div id="bmb"></div><b style="font-size:14px">MISSIONS</b><div id="bmm"></div><button id="bmx">Clear route</button><button id="bmc2">Close</button></div></div>
-<div id="start"><div class="lg">VICE<br>STREETS</div><div>Take missions · Steal cars · Buy guns · Outrun the law</div><button id="go">PLAY SOLO</button><button id="goH" style="display:none">SPAWN AT HOME</button><button id="mpb">MULTIPLAYER</button><div id="mp"><div class="mpc"><div class="mph2">MULTIPLAYER<small>up to 24 players per lobby</small></div>
+<div id="start"><div class="lg">COASTLINE<br>HUSTLE</div><div>Take missions · Steal cars · Buy guns · Outrun the law</div><button id="go">PLAY SOLO</button><button id="goH" style="display:none">SPAWN AT HOME</button><button id="mpb">MULTIPLAYER</button><div id="mp"><div class="mpc"><div class="mph2">MULTIPLAYER<small>up to 24 players per lobby</small></div>
 <label>YOUR NAME</label><input id="mpn" maxlength="12" placeholder="Enter your name" autocomplete="off">
 <div class="mpt"><button id="mpth" class="on">HOST</button><button id="mptj">JOIN</button></div>
 <div id="mpph"><p>Create a lobby and share the code with your friends.</p><button id="mph" class="mbtn">CREATE LOBBY</button></div>
@@ -594,7 +594,7 @@ const MSN=[{t:'Easy Ride',who:'Marco',say:"Grab some wheels and get to the drop.
  {ty:'shop',kind:'gun',lbl:'Visit a gun shop'},
  {ty:'armed',lbl:'Equip a weapon with ammo',say:'Get yourself a gun and some ammo.'},
  {ty:'collect',n:4,d:[40,220],time:130,lbl:'Collect the weapon crates',say:'Crates are scattered around town. Grab them all!'},
- {ty:'kill',n:3,lbl:'Eliminate the rival dealers',say:'Rival dealers are on to us. Take them out.'}]},
+ {ty:'kill',n:3,lbl:'Knock out the rival dealers',say:'Rival dealers are on to us. Take them out.'}]},
 {t:'Wheels of Fury',who:'Marco',rew:2200,say:'A guy in a magenta car stole from me. Wreck it. Shoot it or ram it!',S:[
  {ty:'wreck',lbl:'Wreck the magenta car',time:150},
  {ty:'goto',lbl:'Bring a car to the scrapyard',car:1,d:[100,240],say:'Now bring me a car for the scrapyard.'},
@@ -608,9 +608,9 @@ const MSN=[{t:'Easy Ride',who:'Marco',say:"Grab some wheels and get to the drop.
  {ty:'lose',lbl:'Lose the cops'},
  {ty:'goto',lbl:'Reach the hideout',d:[100,240],say:'Nice. Now get to the hideout.'}]},
 {t:'Final Score',who:'Vic',rew:6000,say:'Last job. Start by removing his bodyguards.',S:[
- {ty:'kill',n:2,lbl:'Eliminate the bodyguards'},
+ {ty:'kill',n:2,lbl:'Knock out the bodyguards'},
  {ty:'wreck',lbl:'Wreck the boss escape car',time:160,say:"The boss is running! Don't let him get away!"},
- {ty:'kill',n:2,lbl:'Finish off his crew',say:'Now finish off his crew.'},
+ {ty:'kill',n:2,lbl:'Stop his crew',say:'Now finish off his crew.'},
  {ty:'stars',n:4,lbl:'Cause chaos: reach 4 stars',say:'Make the city burn. Draw every cop you can.'},
  {ty:'lose',lbl:'Lose the cops'},
  {ty:'goto',lbl:'Meet Vic at the marina',d:[100,240],car:1,say:'Meet me at the marker. This is the end of the road.'}]},
@@ -645,7 +645,7 @@ const MSN=[{t:'Easy Ride',who:'Marco',say:"Grab some wheels and get to the drop.
 {t:'Armed Response',who:'Vic',rew:3600,say:'Time to show force. Get armed.',S:[
  {ty:'shop',kind:'gun',lbl:'Visit a gun shop'},
  {ty:'armed',lbl:'Equip a weapon with ammo'},
- {ty:'kill',n:4,lbl:'Eliminate the rival gang members',say:'They are marked in red.'},
+ {ty:'kill',n:4,lbl:'Knock out the rival gang members',say:'They are marked in red.'},
  {ty:'stars',n:3,lbl:'Draw the heat: reach 3 stars',say:'Get the cops off our back by making them chase you.'},
  {ty:'lose',lbl:'Lose the cops'}]},
 {t:'High Roller Run',who:'Vic',rew:4200,say:'A rich client wants a fast car. Check out the dealership.',S:[
@@ -660,9 +660,9 @@ const MSN=[{t:'Easy Ride',who:'Marco',say:"Grab some wheels and get to the drop.
  {ty:'goto',lbl:'Return to the scrapyard',car:1,d:[90,230]}]},
 {t:'Cartel Crossfire',who:'Vic',rew:5600,say:'Cartel is moving into our turf. Arm up.',S:[
  {ty:'armed',lbl:'Get armed'},
- {ty:'kill',n:4,lbl:'Eliminate the cartel enforcers'},
+ {ty:'kill',n:4,lbl:'Knock out the cartel enforcers'},
  {ty:'wreck',lbl:'Wreck their getaway car',time:150,say:'Their boss is running!'},
- {ty:'kill',n:3,lbl:'Finish off the cartel crew',say:'Finish them.'},
+ {ty:'kill',n:3,lbl:'Stop the cartel crew',say:'Stop them.'},
  {ty:'lose',lbl:'Lose the cops',wanted:2.5}]},
 {t:'Chopper Chase',who:'Vic',rew:7000,say:'Show me you can survive the full police response.',S:[
  {ty:'armed',lbl:'Get armed'},
@@ -677,9 +677,9 @@ const MSN=[{t:'Easy Ride',who:'Marco',say:"Grab some wheels and get to the drop.
  {ty:'lose',lbl:'Lose the cops'},
  {ty:'goto',lbl:'Reach the hideout',d:[100,240]}]},
 {t:'Kingpin',who:'Vic',rew:12000,say:'The final target. Start by taking out his guards.',S:[
- {ty:'kill',n:3,lbl:'Eliminate the kingpin guards'},
+ {ty:'kill',n:3,lbl:'Knock out the kingpin guards'},
  {ty:'wreck',lbl:'Wreck the kingpin car',time:160,say:'He is escaping!'},
- {ty:'kill',n:3,lbl:'Finish off his lieutenants'},
+ {ty:'kill',n:3,lbl:'Stop his lieutenants'},
  {ty:'stars',n:5,lbl:'Cause chaos: reach 5 stars',say:'Make the city burn.'},
  {ty:'lose',lbl:'Lose the cops'},
  {ty:'goto',lbl:'Meet Vic at the marina',car:1,d:[100,240],say:'This is the end of the road.'}]},
@@ -706,7 +706,7 @@ const MSN=[{t:'Easy Ride',who:'Marco',say:"Grab some wheels and get to the drop.
 {t:'Last Supper',who:'Vic',rew:11000,say:'A rival boss is having dinner. Arm up and find a restaurant.',S:[
  {ty:'armed',lbl:'Get armed'},
  {ty:'shop',kind:'rest',lbl:'Scout a restaurant'},
- {ty:'kill',n:4,lbl:'Eliminate his security',say:'His security is outside.'},
+ {ty:'kill',n:4,lbl:'Knock out his security',say:'His security is outside.'},
  {ty:'wreck',lbl:'Wreck the rival boss car',time:150,say:'He is running!'},
  {ty:'lose',lbl:'Lose the cops',wanted:3}]},
 {t:'Blackout',who:'Vic',rew:14000,say:'We are wiping the police files. First, change your look.',S:[
@@ -749,7 +749,7 @@ function failMission(w){endMission();setGiver();banner('mission failed',w,'fail'
 function missionUpdate(dt){gd.rotation.y+=dt*2;{const dx=pl.x-giver.x,dz=pl.z-giver.z,dd=Math.hypot(dx,dz);if(giver.m.visible){if(dd<14)giver.m.rotation.y+=wrap(Math.atan2(dx,dz)-giver.m.rotation.y)*Math.min(1,dt*4);anim(giver.m,0,dt,dd<14&&subT>0?1:!ms&&dd<12?2:0)}}if(!ms)return;const f=focus(),i=ms.i;let txt='',act=[];
  if(i===0){txt=pl.car?'Drive to the marker':'Steal a car';act=ms.pts;if(pl.car&&Math.hypot(f.x-ms.pts[0].x,f.z-ms.pts[0].z)<7)return passMission()}
  else if(i===1){ms.time-=dt;ms.pts=ms.pts.filter(p=>{if(Math.hypot(f.x-p.x,f.z-p.z)<4){ms.n++;toast('Package collected');return false}return true});act=ms.pts;txt='Collect packages '+ms.n+'/3 · '+Math.max(0,ms.time|0)+'s';if(ms.n>=3)return passMission();if(ms.time<=0)return failMission('Out of time')}
- else if(i===2){const d=ms.tg.filter(p=>p.fall>0).length;txt='Eliminate the targets '+d+'/2';if(d>=2)return passMission()}
+ else if(i===2){const d=ms.tg.filter(p=>p.fall>0).length;txt='Knock out the targets '+d+'/2';if(d>=2)return passMission()}
  else if(i>3){const r=stageUpdate(dt);if(r===1)return;txt=r.txt;act=r.act}else{const s=stars();if(ms.st===0){txt='Get a 3-star wanted level';if(s>=3)ms.st=1}else{txt='Lose the cops';if(s===0)return passMission()}}
  objM.forEach((m,k)=>{const p=act[k];m.visible=!!p;if(p){m.position.x=p.x;m.position.z=p.z}});
  const o=$('obj');o.style.display='block';o.textContent=txt}
@@ -1203,6 +1203,14 @@ const updateOld=update;update=function(dt){
 /* CrazyGames: gameplay events, sound setting */
 {let on=false;const S=window.VS_SDK;setInterval(()=>{const p=started&&!paused&&!shopOpen&&!mapOpen;$('jbtn').style.display=started&&!paused&&!mapOpen&&!shopOpen?'block':'none';if(S&&p!==on){on=p;try{p?S.game.gameplayStart():S.game.gameplayStop()}catch(e){}}},300);
  if(S){$('mpb').style.display='none';const mute=s=>{if(s&&s.muteAudio){window.__vsCrazyMuted=true;if(window.__vsAudioGain)window.__vsAudioGain.gain.value=0;$('sbtn').textContent='Sound: Off'}};try{mute(S.game.settings);S.game.addSettingsChangeListener(mute)}catch(e){}}}
+/* milder version for CrazyGames */
+if(window.VS_SDK){
+ mug=function(){};$('bMug').remove();
+ const killOld=killPed;killPed=function(p,by){if(p.tgt)killOld(p,by)};
+ const itemsAll=items;items=function(){return itemsAll().filter(i=>i.t!=='Hold up the clerk')};
+ const updAll=update;update=function(dt){updAll(dt);const h=$('hint');if(h.textContent==='F – Talk · H – Mug')h.textContent='F – Talk'};
+ for(const e of document.querySelectorAll('#start *,#pause *'))if(!e.children.length||e.nodeName==='DIV')for(const n of e.childNodes)if(n.nodeType===3)n.textContent=n.textContent.replace(/ · H mug| · H – mug| \/ mug|H mug · /gi,'')
+ for(const n of document.querySelector('#start').parentNode.querySelectorAll('div'))for(const t of n.childNodes)if(t.nodeType===3)t.textContent=t.textContent.replace(' / mug','').replace(' · H mug','')}
 shadeAll();applyQ();
 let last=performance.now();
 (function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started){if(shopOpen||paused||mapOpen)vsEngineStop();if(!shopOpen&&!paused&&!mapOpen){tt+=dt;update(dt)}}else{const a=now/7000;cam.position.set(W/2+Math.cos(a)*170,55,W/2+Math.sin(a)*170);cam.lookAt(W/2,8,W/2)}envUpdate();skyMesh.position.copy(cam.position);ren.render(scene,cam);requestAnimationFrame(frame)})(last);
