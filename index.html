@@ -659,7 +659,48 @@ const MSN=[{t:'Easy Ride',who:'Marco',say:"Grab some wheels and get to the drop.
  {ty:'kill',n:3,lbl:'Finish off his lieutenants'},
  {ty:'stars',n:5,lbl:'Cause chaos: reach 5 stars',say:'Make the city burn.'},
  {ty:'lose',lbl:'Lose the cops'},
- {ty:'goto',lbl:'Meet Vic at the marina',car:1,d:[100,240],say:'This is the end of the road.'}]}];
+ {ty:'goto',lbl:'Meet Vic at the marina',car:1,d:[100,240],say:'This is the end of the road.'}]},
+{t:'Coffee Run',who:'Marco',rew:5000,say:"New week, new hustle. My contact waits at a coffee shop.",S:[
+ {ty:'shop',kind:'cafe',lbl:'Meet the contact at a coffee shop'},
+ {ty:'collect',n:4,d:[40,220],time:120,lbl:'Collect the dropped envelopes',say:'He panicked and scattered the envelopes. Grab them!'},
+ {ty:'goto',lbl:'Drive the envelopes to the drop',car:1,d:[100,240],time:90,say:'Get a car and deliver them.'}]},
+{t:'Repo Man',who:'Vic',rew:6500,say:"Some people stopped paying for their cars. If I can't have them, nobody can.",S:[
+ {ty:'wreck',lbl:'Wreck the first unpaid car',time:140},
+ {ty:'wreck',lbl:'Wreck the second unpaid car',time:130,say:'Good. Next one.'},
+ {ty:'lose',lbl:'Lose the cops',wanted:2.5,say:'The neighbours called it in!'},
+ {ty:'goto',lbl:'Report back to Vic',d:[80,220]}]},
+{t:'Hot Dog Heist',who:'Marco',rew:7500,say:"Don't laugh. The hot dog guy is hiding our money.",S:[
+ {ty:'shop',kind:'hotdog',lbl:'Visit a hot dog stand'},
+ {ty:'kill',n:3,lbl:'Deal with his lookouts',say:'His lookouts spotted you. They are marked.'},
+ {ty:'collect',n:5,d:[15,140],wanted:2.2,time:110,lbl:'Grab the hidden cash',say:'Sirens! Grab the cash!'},
+ {ty:'lose',lbl:'Lose the cops'}]},
+{t:'Test Drive',who:'Marco',rew:9000,say:'A buyer wants proof our driver is the best. Start at the dealership.',S:[
+ {ty:'shop',kind:'deal',lbl:'Visit a car dealership'},
+ {ty:'goto',lbl:'Checkpoint 1',car:1,d:[100,240],time:60,say:'Get a car. The clock is running!'},
+ {ty:'goto',lbl:'Checkpoint 2',car:1,d:[100,240],time:50},
+ {ty:'goto',lbl:'Checkpoint 3',car:1,d:[100,240],time:45},
+ {ty:'goto',lbl:'Final checkpoint',car:1,d:[100,240],time:45,say:'Last one. Floor it!'}]},
+{t:'Last Supper',who:'Vic',rew:11000,say:'A rival boss is having dinner. Arm up and find a restaurant.',S:[
+ {ty:'armed',lbl:'Get armed'},
+ {ty:'shop',kind:'rest',lbl:'Scout a restaurant'},
+ {ty:'kill',n:4,lbl:'Eliminate his security',say:'His security is outside.'},
+ {ty:'wreck',lbl:'Wreck the rival boss car',time:150,say:'He is running!'},
+ {ty:'lose',lbl:'Lose the cops',wanted:3}]},
+{t:'Blackout',who:'Vic',rew:14000,say:'We are wiping the police files. First, change your look.',S:[
+ {ty:'shop',kind:'cloth',lbl:'Buy a disguise at a clothing store'},
+ {ty:'goto',lbl:'Go to the records office',d:[100,240]},
+ {ty:'collect',n:4,d:[15,130],wanted:3,time:100,lbl:'Grab the police files',say:'Alarm! Grab the files!'},
+ {ty:'goto',lbl:'Get a car and reach the drop point',car:1,d:[100,240]},
+ {ty:'lose',lbl:'Lose the cops'}]},
+{t:'City Takeover',who:'Vic',rew:20000,say:'This city is ours tonight. Stock up at a gun shop.',S:[
+ {ty:'shop',kind:'gun',lbl:'Visit a gun shop'},
+ {ty:'armed',lbl:'Equip a weapon with ammo'},
+ {ty:'kill',n:5,lbl:'Take out the last rival crew'},
+ {ty:'wreck',lbl:'Wreck their first escape car',time:150,say:'Two cars are getting away!'},
+ {ty:'wreck',lbl:'Wreck their second escape car',time:150,say:'One more!'},
+ {ty:'stars',n:5,lbl:'Show the city who runs it: 5 stars',say:'Let them all see you.'},
+ {ty:'lose',lbl:'Lose the cops'},
+ {ty:'goto',lbl:'Claim your throne at the marina',car:1,d:[100,240],say:'Come and take what is yours.'}]}];
 let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('vs_done')||'[]'))}catch(e){}
 const saveDone=()=>{try{localStorage.setItem('vs_done',JSON.stringify([...done]))}catch(e){}};
 function nextUndone(i){for(let k=i+1;k<MSN.length;k++)if(!done.has(k))return k;for(let k=0;k<MSN.length;k++)if(!done.has(k))return k;return MSN.length}
