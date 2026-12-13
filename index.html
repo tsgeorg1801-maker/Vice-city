@@ -158,7 +158,7 @@ body:not(.playing) #mm,body:not(.playing) #hud,body:not(.playing) #bars,body:not
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),R=(a,b)=>a+Math.random()*(b-a);
-const P=54,N=8,W=N*P;
+const P=54,N=10,W=N*P;
 const cv=$('c'),ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0xc8d2d6,.0036);
 const cam=new THREE.PerspectiveCamera(65,1,.1,500);
@@ -359,12 +359,32 @@ function richBlock(cx,cz){const lw=new THREE.Mesh(new THREE.PlaneGeometry(34,34)
   const r=new THREE.Mesh(new THREE.CylinderGeometry(0,6.2,3.2,4).rotateY(Math.PI/4),M(rc[(a+b)%3]));r.scale.set(1.25,1,.95);r.position.set(x,6.5,z);scene.add(r);
   const d=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.6,.2),dk);d.position.set(x,1.6,z-4.05);scene.add(d);
   for(const o of[-3,3]){const g=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.4,.2),gl);g.position.set(x+o,3,z-4.05);scene.add(g)}}}
+const MANS=[[1,0],[3,0],[0,4],[7,3],[2,7],[5,7]];
+for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(i>7||j>7)MANS.push([i,j]);/* mansion district */
+const mansParts={},mansMat={},mansM=c=>mansMat[c]||(mansMat[c]=M(c));
+/* one mesh per colour keeps the frame rate up on phones */
+function mergeMansions(){for(const c in mansParts){const pos=[],nor=[];for(const o of mansParts[c].l){o.updateMatrix();const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrix);for(const v of g.attributes.position.array)pos.push(v);for(const v of g.attributes.normal.array)nor.push(v)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));scene.add(new THREE.Mesh(g,mansParts[c].m))}}
+function mansionBlock(cx,cz,v){const add=o=>{const c=o.material.uuid;(mansParts[c]||(mansParts[c]={m:o.material,l:[]})).l.push(o)};const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(cx+x,y,cz+z);add(o);return o};
+ const lawn=new THREE.Mesh(new THREE.PlaneGeometry(34,34).rotateX(-Math.PI/2),mansM(0x55973f));lawn.position.set(cx,.33,cz);add(lawn);
+ const hedge=mansM(0x2f6a2c),wall=mansM([0xf5efe0,0xf1ddc8,0xe4ecf2][v%3]),roof=mansM([0x9c4a34,0x34495e,0x5d4037][v%3]),trim=mansM(0xffffff),dk=mansM(0x3a2a1c),gl=mansM(0x1b2530),stone=mansM(0xcfc6b4),water=mansM(0x2fb8e6),soil=mansM(0x5a3d28);
+ for(const[x,z,w,d]of[[-10,-16.6,14,.8],[10,-16.6,14,.8],[0,16.6,34,.8],[-16.6,0,.8,34],[16.6,0,.8,34]])box(w,1,d,hedge,x,.8,z);
+ box(20,3.4,9,wall,0,2,8);box(21,.7,10,roof,0,4.05,8);box(14,.6,6,roof,0,4.7,8);
+ for(const x of[-12.5,12.5]){box(6,3,13,wall,x,1.8,5);box(7,.6,14,roof,x,3.6,5);box(2.4,1.3,.2,gl,x,2,-1.55)}
+ box(1.8,2.5,.2,dk,0,1.55,3.45);for(const x of[-7,-4,4,7])box(1.9,1.3,.2,gl,x,2.2,3.45);
+ box(9,.35,3,trim,0,3.5,2);for(const x of[-4,-1.6,1.6,4])box(.35,3,.35,trim,x,1.8,.8);
+ box(3,.06,19,stone,0,.37,-7);
+ box(9,.3,6,stone,-9,.48,-8);box(8,.1,5,water,-9,.66,-8);
+ const fl=[0xe63946,0xffd166,0xff70a6,0x9b5de5,0xffffff].map(M),bud=new THREE.SphereGeometry(.28,6,5);
+ for(const[x,z]of[[6,-12],[6,-6],[12,-12],[12,-6]]){box(4,.25,3,soil,x,.45,z);for(let k=0;k<8;k++){const f=new THREE.Mesh(bud,fl[(k+v)%5]);f.position.set(cx+x-1.4+(k%4)*.95,.8,cz+z-.7+(k>3?1.4:0));add(f)}}
+ const bush=new THREE.IcosahedronGeometry(1.1,0),leaf=mansM(0x3f8f34);
+ for(const[x,z]of[[-15,-14.5],[15,-14.5],[-3,-12],[3,-12],[-15,14],[15,14]]){const t=new THREE.Mesh(bush,leaf);t.position.set(cx+x,1.3,cz+z);add(t)}}
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){const cx=i*P+P/2,cz=j*P+P/2;blocks.push({x:cx,z:cz});
  const s=new THREE.Mesh(slabG,slabM);s.position.set(cx,.15,cz);scene.add(s);
- const rich=RICH.some(r=>r[0]===i&&r[1]===j);if(rich)richBlock(cx,cz);const csn=i===4&&j===4;if(csn)buildCasino(cx,cz);const dt=i>2&&i<5&&j>2&&j<5?1.9:1;
- for(let a=0;a<2;a++)for(let b=0;b<2;b++){if(rich||csn)continue;const h=R(10,55)*dt,m=bmat(bc[(Math.random()*bc.length)|0],h);
+ const rich=RICH.some(r=>r[0]===i&&r[1]===j);if(rich)richBlock(cx,cz);const csn=i===4&&j===4;if(csn)buildCasino(cx,cz);const mn=MANS.findIndex(r=>r[0]===i&&r[1]===j);if(mn>=0)mansionBlock(cx,cz,mn%3+(mn%5));const dt=i>2&&i<5&&j>2&&j<5?1.9:1;
+ for(let a=0;a<2;a++)for(let b=0;b<2;b++){if(rich||csn||mn>=0)continue;const h=R(10,55)*dt,m=bmat(bc[(Math.random()*bc.length)|0],h);
   const bl=new THREE.Mesh(new THREE.BoxGeometry(16,h,16),m);bl.position.set(cx+(a?9:-9),h/2+.3,cz+(b?9:-9));scene.add(bl);bldg.push({x:bl.position.x,z:bl.position.z,h});roofDetail(bl.position.x,bl.position.z,h)}}
-roofI.count=ri;acI.count=ai;antI.count=ni;[roofI,acI,antI].forEach(m=>scene.add(m));
+mergeMansions();roofI.count=ri;acI.count=ai;antI.count=ni;[roofI,acI,antI].forEach(m=>scene.add(m));
 const lamps=[],lampMat=new THREE.MeshStandardMaterial({color:0x222222,emissive:0xffd9a0,emissiveIntensity:0}),glowTex=ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,225,160,1)');r.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}),glowM=new THREE.PointsMaterial({map:glowTex,size:7,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});
 for(let i=0;i<=N;i++)for(let j=0;j<=N;j++)for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const x=i*P+sx*8.6,z=j*P+sz*8.6;if(x>3&&x<W-3&&z>3&&z<W-3)lamps.push([x,z])}
 const poleI=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.13,7,6).translate(0,3.5,0),M(0x2a2d31),lamps.length),headI=new THREE.InstancedMesh(new THREE.BoxGeometry(1.3,.18,.45),lampMat,lamps.length),gp=[];
@@ -387,8 +407,11 @@ function mkPlace(i,j,k,n,col,sgn){const cx=i*P+P/2,cz=j*P+P/2,sg=new THREE.Mesh(
  const cc=new THREE.Color(col),r=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.12,24),new THREE.MeshBasicMaterial({color:cc}));r.position.set(cx,.4,cz-18.5);scene.add(r);
  const d=new THREE.Mesh(new THREE.OctahedronGeometry(.6),new THREE.MeshBasicMaterial({color:cc}));d.position.set(cx,2.2,cz-18.5);scene.add(d);const o={x:cx,z:cz-18.5,d,k,n,c:col,sg,r};stores.push(o);return o}
 const PD=[[1,1,'apt','Budget Flat',900],[1,6,'apt','Corner Flat',1000],[6,1,'apt','Riverside Flat',1200],[2,4,'apt','Studio Apartment',1500],[6,3,'apt','East Side Flat',1600],[4,6,'apt','South Flat',1800],[4,3,'apt','Downtown Flat',2200],[3,2,'apt','City Loft',2800],[3,5,'apt','Penthouse',4500],
- [0,0,'villa','Rich Villa West',9000],[7,0,'villa','Rich Villa North',12000],[0,7,'villa','Rich Villa Lake',15000],[7,7,'villa','Grand Villa',20000]],
- PR=PD.map(([i,j,t,l,p],n)=>{const o=mkPlace(i,j,'prop',l,t==='villa'?'#ff9f1c':'#f1c40f','FOR SALE $'+p);Object.assign(o,{id:n,p,l,t});return o});let home=null;
+ [0,0,'villa','Rich Villa West',9000],[7,0,'villa','Rich Villa North',12000],[0,7,'villa','Rich Villa Lake',15000],[7,7,'villa','Grand Villa',20000],
+ [1,0,'mansion','Rose Garden Mansion',25000],[3,0,'mansion','Palm Court Mansion',30000],[0,4,'mansion','Lakeside Mansion',35000],[7,3,'mansion','Sunset Mansion',40000],[2,7,'mansion','Orchard Estate',50000],[5,7,'mansion','Royal Garden Estate',60000],
+ [8,1,'mansion','Magnolia House',30000],[9,3,'mansion','Cedar Lodge',36000],[8,5,'mansion','Ivy Court',42000],[9,7,'mansion','Coral Mansion',48000],[1,8,'mansion','Willow Manor',54000],[3,9,'mansion','Ocean Breeze Villa',60000],
+ [5,8,'mansion','Golden Palm Estate',66000],[7,9,'mansion','Ambassador Residence',72000],[8,8,'mansion','Marble Palace',80000],[9,9,'mansion','Emerald Estate',90000],[9,0,'mansion','Hillcrest Manor',95000],[0,9,'mansion','Grand Sapphire Estate',100000]],
+ PR=PD.map(([i,j,t,l,p],n)=>{const o=mkPlace(i,j,'prop',l,t==='apt'?'#f1c40f':'#ff9f1c','FOR SALE $'+price(p));Object.assign(o,{id:n,p,l,t});return o});let home=null;
 function saveHome(){try{localStorage.setItem('vs_home2',JSON.stringify({o:PR.filter(o=>o.k==='home').map(o=>o.id),h:home}))}catch(e){}}
 function ownProp(o){o.k='home';o.c='#19d3ff';o.r.material.color.set('#19d3ff');o.d.material.color.set('#19d3ff');o.sg.material.map=mkSign('MY HOME','#19d3ff');o.sg.material.needsUpdate=true}
 function homePos(){const o=PR.find(q=>q.id===home&&q.k==='home');return o?{x:o.x,z:o.z}:null}
@@ -776,7 +799,8 @@ setGiver();
 /* ---------- shop types ---------- */
 let shopKind='gun',curShop=null,curItems=[];
 function sh(){return(inCas?casStn:stores).find(s=>Math.hypot(s.x-pl.x,s.z-pl.z)<(pl.car?5:3.5)&&(!pl.car||s.k==='mod'))}
-const spend=c=>{if(pl.cash<c){toast('Not enough cash');return false}pl.cash-=c;vsSfx('pickup');return true};
+function price(c){return Math.ceil(c/2)}
+const spend=(c,full)=>{if(!full)c=price(c);if(pl.cash<c){toast('Not enough cash');return false}pl.cash-=c;vsSfx('pickup');return true};
 function items(){const K=shopKind,I=[];
  if(K==='gun'){WP.slice(1).forEach((w,i)=>{const k=i+1;I.push({t:w.n,s:'ammo '+ammo[k],b:own[k]?'+'+w.pack+' ammo $'+w.ac:'Buy $'+w.price,f:()=>{if(!spend(own[k]?w.ac:w.price))return;if(!own[k]){own[k]=1;cur=k}ammo[k]+=w.pack}})});I.push({t:'Medkit',s:'HP '+Math.round(pl.hp),b:'Heal $100',f:()=>{if(spend(100))pl.hp=100}})}
  if(K==='food'){[['Burger',15,25],['Big Meal',40,60],['Soda',5,10]].forEach(([n,c,h])=>I.push({t:n,s:'+'+h+' health · feeds you',b:'$'+c,f:()=>{if(spend(c)){pl.hp=Math.min(100,pl.hp+h);feed(n==='Soda'?10:n==='Burger'?45:100)}}}));I.push({t:'Energy Drink',s:'Run faster for 40s',b:'$30',f:()=>{if(spend(30)){pl.boost=40;toast('Energized!')}}})}
@@ -790,13 +814,13 @@ function items(){const K=shopKind,I=[];
  const FD={pizza:[['Slice',8,25],['Whole Pizza',30,70],['Cola',4,8]],cafe:[['Coffee',5,6],['Croissant',7,22],['Sandwich',12,38]],rest:[['Steak Dinner',45,100],['Pasta',25,65],['Salad',15,30]],hotdog:[['Hot Dog',6,25],['Combo',12,45]]};
  if(FD[K])FD[K].forEach(([n,c,f])=>I.push({t:n,s:'+'+f+' food'+(f>=60?' · +10 health':''),b:'$'+c,f:()=>{if(spend(c)){feed(f);if(f>=60)pl.hp=Math.min(100,pl.hp+10)}}}));
  if(K==='deal')MODELS.map((m,i)=>[m,i]).sort((a,b)=>a[0].p-b[0].p).forEach(([m,mi2])=>I.push({t:m.n,s:(m.p<5000?'Budget':m.p<15000?'Mid-range':m.p<40000?'High-end':m.p<100000?'Luxury':'Hypercar')+' · Top '+Math.round(m.top*3.6)+' km/h - '+(m.pw<1?'slow':m.pw<1.3?'average':m.pw<1.7?'quick':m.pw<2.5?'very quick':'insane')+' acceleration',b:'$'+m.p,f:()=>{if(spend(m.p)){const g={id:Date.now()+garage.length,m:mi2};garage.push(g);saveGarage();const o=curShop;closeShop();loadCar(g,{x:o.x,z:o.z-4.5,h:Math.PI/2});toast('Bought a '+m.n+' - find it on the road. Reload it any time from Pause > My Cars')}}}));
- if(K==='prop'){const o=curShop;I.push({t:o.l,s:(o.t==='villa'?'Rich villa quarter':'City apartment')+' - spawn here when you start',b:'$'+o.p,f:()=>{if(spend(o.p)){ownProp(o);home=o.id;saveHome();toast('You bought the '+o.l+'!');closeShop()}}})}
+ if(K==='prop'){const o=curShop;I.push({t:o.l,s:(o.t==='villa'?'Rich villa quarter':o.t==='mansion'?'Mansion with a private garden':'City apartment')+' - spawn here when you start',b:'$'+o.p,f:()=>{if(spend(o.p)){ownProp(o);home=o.id;saveHome();toast('You bought the '+o.l+'!');closeShop()}}})}
  if(K==='home'){const o=curShop;I.push({t:'Rest',s:'Restore full health',b:'Free',f:()=>{pl.hp=100;toast('You feel rested')}});if(home!==o.id)I.push({t:'Make this my home',s:'Spawn here when you start',b:'Set',f:()=>{home=o.id;saveHome();toast('Home set')}})}
  if(K==='conv'){I.push({t:'Snack',s:'+15 health, +20 food',b:'$10',f:()=>{if(spend(10)){pl.hp=Math.min(100,pl.hp+15);feed(20)}}});I.push({t:'Groceries',s:'+60 food',b:'$25',f:()=>{if(spend(25))feed(60)}});
   I.push({t:'Lottery Ticket',s:'10% chance to win $500',b:'$20',f:()=>{if(!spend(20))return;if(Math.random()<.1){pl.cash+=500;toast('WINNER! $500')}else toast('Not a winner')}});
   I.push({t:'Hold up the clerk',s:'Needs a loaded gun · raises wanted',b:'ROB',f:()=>{if(cur===0||ammo[cur]<=0){toast('Equip a loaded gun first');return}if(curShop.cd>0){toast('The register is empty');return}curShop.cd=90;const g=(150+Math.random()*250)|0;pl.cash+=g;crime(1.6);closeShop();say('Clerk',"Take it! Just don't shoot!");toast('Robbery: +$'+g)}})}
  return I}
-function renderShop(){curItems=items();$('items').innerHTML=curItems.map((it,i)=>'<div class="row"><span><b>'+it.t+'</b> · '+it.s+'</span><button data-k="'+i+'">'+it.b+'</button></div>').join('')+'<div class="row"><span>Cash</span><b>$'+pl.cash+'</b></div>'}
+function renderShop(){curItems=items();$('items').innerHTML=curItems.map((it,i)=>'<div class="row"><span><b>'+it.t+'</b> · '+it.s+'</span><button data-k="'+i+'">'+it.b.replace(/\$(\d+)/,(_,n)=>'$'+price(+n))+'</button></div>').join('')+'<div class="row"><span>Cash</span><b>$'+pl.cash+'</b></div>'}
 function openShop(k){if(k==='casino'){enterCas();return}if(k&&k.slice(0,2)==='cg'){casStation(k);return}shopKind=k||'gun';if(ms&&ms.d&&ms.d.q.ty==='shop'&&ms.d.q.kind===shopKind)ms.d.opened=1;curShop=sh()||stores[0];shopOpen=true;for(const q in keys)keys[q]=0;mouse=0;if(document.exitPointerLock)document.exitPointerLock();$('shop').querySelector('h2').textContent=curShop.n.toUpperCase();$('shop').style.display='flex';renderShop()}
 $('items').onclick=e=>{const b=e.target.closest('button');if(b){const it=curItems[+b.dataset.k];if(it)it.f();renderShop()}};
 /* ---------- wanted / police ---------- */
@@ -933,7 +957,7 @@ function cRender(){ci();$('ctabs').innerHTML=[['cash','Cashier'],['rou','Roulett
  else if(cTab==='dice'){const row=(l,a)=>'<div class="dr"><div class="bjl">'+l+(a?' <b>'+(a[0]+a[1])+'</b>':'')+'</div><div class="dd" id="dd'+l[0]+'">'+(a?die(a[0])+die(a[1]):die(1,'ph')+die(1,'ph'))+'</div></div>';m.innerHTML=chipBar()+'<div class="felt">'+row('YOU',diceRes&&diceRes.p)+row('DEALER',diceRes&&diceRes.d)+'<div class="cr" style="justify-content:center">'+cBtn('dr',0,'ROLL DICE','on big')+'</div></div>'+r+'<div class="pay">Highest total wins x2 · ties go to the house</div>'}
  else{const t=+(localStorage.getItem('vs_wheel')||0),left=864e5-(Date.now()-t);m.innerHTML='<div class="wfw"><canvas id="wfc" width="340" height="340"></canvas><div class="wfp">▼</div></div><div class="cr" style="justify-content:center">'+(left>0?'<span>Next free spin in '+Math.ceil(left/36e5)+'h</span>':cBtn('wh',0,'SPIN THE WHEEL','on big'))+'</div>'+r;drawFortune(fRot)}}
 function cAct(a,v){if(cBusy)return;
- if(a==='buy'){if(spend(+v)){chips+=+v;csv()}cRes='';cRender()}
+ if(a==='buy'){if(spend(+v,true)){chips+=+v;csv()}cRes='';cRender()}
  else if(a==='sell'){const n=v==='all'?chips:Math.min(+v,chips);chips-=n;pl.cash+=n;csv();cRes=n?'Cashed out '+n:'No chips';cRender()}
  else if(a==='rc'){cBets=[];cRender()}else if(a==='ru'){cBets.pop();cRender()}
  else if(a==='rs'){const tot=cBets.reduce((s,b)=>s+b[1],0);if(!tot){toast('Place a bet on the table');return}if(tot>chips){toast('Not enough chips');return}chips-=tot;csv();cBusy=1;cRes='';ci();
