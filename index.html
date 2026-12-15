@@ -140,7 +140,7 @@ body:not(.playing) #mm,body:not(.playing) #hud,body:not(.playing) #bars,body:not
 #bmp{max-height:94vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-width:160px}#bmp b{font-size:18px;color:var(--acc)}#bmb{display:flex;flex-direction:column;gap:6px}
 #bmp button{display:flex;align-items:center;gap:8px;padding:9px 12px;border:0;border-radius:8px;background:#2b2f36;color:#fff;font-weight:700;font-size:14px;text-align:left}#bmp button i{width:12px;height:12px;border-radius:3px;display:inline-block}
 @media (orientation:portrait){#bmc{width:min(94vw,56vh)}#bmb{flex-direction:row;flex-wrap:wrap}}
-</style><script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script></head><body>
+</style><script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script></head><body><div id="ld" style="position:fixed;inset:0;z-index:99;background:#0b0d12;color:#ffd400;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 28px Arial;letter-spacing:3px">COASTLINE HUSTLE<div style="margin-top:18px;width:180px;height:4px;background:#333;border-radius:2px;overflow:hidden"><div style="width:40%;height:100%;background:#ffd400;animation:ldb 1s infinite alternate ease-in-out"></div></div><style>@keyframes ldb{to{margin-left:60%}}</style></div>
 <canvas id="c"></canvas><div id="vg"></div>
 <div id="hud"><div id="clock"></div><div id="stars"></div><div id="cash"></div><div id="wpn"></div><div id="wbar"></div></div><div id="bars"><div class="bar"><i id="hp"></i><span class="bl">HEALTH</span></div><div class="bar"><i id="fd" style="background:#f90"></i><span class="bl" id="fdl">FOOD 100%</span></div><div class="bar" id="car" style="display:none"><i id="chp"></i></div></div><div id="obj"></div><div id="sub"></div><div id="passed"><div class="pt"></div><div class="pr"></div></div>
 <div id="pause"><h2>PAUSED</h2><button id="resume">Resume</button><button id="qbtn">Graphics</button><button id="rbtn">Rain: Off</button><button id="dbtn">Driving: Arrows</button><button id="mpl" style="display:none">Leave lobby</button><button id="gbtn">My Cars</button><button id="sbtn">Sound: On</button><div>WASD move · Mouse look · Click fire · 1-4 / X weapons · F use · H mug · Space brake · P pause</div></div>
@@ -1209,7 +1209,7 @@ const updateOld=update;update=function(dt){
  for(const q of folk){q.t+=dt*.25;const s=Math.sin(q.t),z=q.z+s*4;q.m.position.set(q.x,0,z);q.m.rotation.y=Math.cos(q.t)>0?0:Math.PI;anim(q.m,1,dt,0)}
  jobStep(dt)};
 /* CrazyGames: gameplay events, sound setting */
-{let on=false;const S=window.VS_SDK;setInterval(()=>{const p=started&&!paused&&!shopOpen&&!mapOpen;$('jbtn').style.display=started&&!paused&&!mapOpen&&!shopOpen?'block':'none';if(S&&p!==on){on=p;try{p?S.game.gameplayStart():S.game.gameplayStop()}catch(e){}}},300);
+{let on=false;const S=window.VS_SDK;setInterval(()=>{const p=started&&!paused&&!shopOpen&&!mapOpen&&!window.__adOn;$('jbtn').style.display=started&&!paused&&!mapOpen&&!shopOpen?'block':'none';if(S&&p!==on){on=p;try{p?S.game.gameplayStart():S.game.gameplayStop()}catch(e){}}},300);
  if(S){$('mpb').style.display='none';const mute=s=>{if(s&&s.muteAudio){window.__vsCrazyMuted=true;if(window.__vsAudioGain)window.__vsAudioGain.gain.value=0;$('sbtn').textContent='Sound: Off'}};try{mute(S.game.settings);S.game.addSettingsChangeListener(mute)}catch(e){}}}
 /* milder version for CrazyGames */
 if(window.VS_SDK){
@@ -1285,6 +1285,29 @@ let rn=null,sk=null;const updR=update;update=function(dt){updR(dt);if(!VSA.ctx||
  if(rn)rn.g.gain.setTargetAtTime(inHome||inCas?0:Math.min(.7,rain*.75),VSA.ctx.currentTime,.3);
  const c=pl.car,sp=c?Math.abs(c.v):0,want=c&&!c.boat&&sp>13&&(keys.Space||sp>26&&(keys.KeyA||keys.KeyD));
  if(want&&!sk&&buf.skid)sk=play('skid',.5,true);else if(!want&&sk){try{sk.s.stop()}catch(e){}sk=null}}}
+/* ---------- onboarding, ads, hidden tab, automatic graphics ---------- */
+{const S=window.VS_SDK;let tutShown=false,lastAd=performance.now(),lastRw=-1e9;
+const css=document.createElement('style');css.textContent='#tut{position:fixed;inset:0;z-index:40;background:#000c;display:none;align-items:center;justify-content:center}#tut>div{width:min(470px,92vw);max-height:90vh;overflow:auto;background:#14161c;border:2px solid #ffd400;border-radius:12px;padding:16px 18px;color:#fff;font:14px/1.5 Arial}#tut h2{margin:0 0 8px;color:#ffd400}#tut p{margin:0 0 12px}#tut button{width:100%;padding:11px;border-radius:8px;border:0;background:#ffd400;color:#000;font:700 15px Arial}';document.head.appendChild(css);
+document.body.insertAdjacentHTML('beforeend','<div id="tut"><div><h2>HOW TO PLAY</h2><p id="tutp"></p><button id="tutx">LET\'S GO</button></div></div>');
+$('tutp').innerHTML=isTouch?'<b>Left thumb</b>: move. <b>Right thumb</b>: look around.<br><b>ENTER / USE</b>: get in cars, enter shops, talk to people.<br>The <b>yellow marker</b> is a person who gives you missions. Tap the mini-map to see all missions and shops.<br><b>JOBS</b>: taxi, races and more for quick cash.<br>Cash, guns and homes save automatically. Buy a mansion to earn rent.':'<b>WASD</b> move · <b>mouse</b> look · <b>F</b> get in cars, enter shops, talk<br><b>Space</b> brake · <b>N</b> horn · <b>M</b> map · <b>B</b> jobs · <b>P</b> pause<br>The <b>yellow marker</b> is a person who gives you missions. Open the map (M) to see all missions and shops.<br>Cash, guns and homes save automatically. Buy a mansion to earn rent.';
+const tutSeen=()=>{try{return VSS.getItem('vs_tut')==='1'}catch(e){return false}};
+$('tutx').onclick=()=>{$('tut').style.display='none';shopOpen=false;try{VSS.setItem('vs_tut','1')}catch(e){}if(!isTouch)try{cv.requestPointerLock()}catch(e){}};
+setInterval(()=>{if(started&&!tutShown&&!tutSeen()&&!MP.on){tutShown=true;shopOpen=true;for(const k in keys)keys[k]=0;mouse=0;if(document.exitPointerLock)document.exitPointerLock();$('tut').style.display='flex'}},400);
+/* ads and rewards (CrazyGames only) */
+function adRun(type,ok,bad){if(!S||!S.ad||window.__adOn){bad&&bad();return}
+ const end=()=>{window.__adOn=false;if(VSA.master)VSA.master.gain.value=window.__vsCrazyMuted?0:1};
+ try{S.ad.requestAd(type,{adStarted(){window.__adOn=true;for(const k in keys)keys[k]=0;mouse=0;if(VSA.master)VSA.master.gain.value=0},adFinished(){end();ok&&ok()},adError(){end();bad&&bad()}})}catch(e){end();bad&&bad()}}
+const updAd=update;update=function(dt){if(window.__adOn)return;updAd(dt)};
+if(S){const pm=passMission;passMission=function(){pm();try{S.game.happytime()}catch(e){}if(performance.now()-lastAd>240000){lastAd=performance.now();setTimeout(()=>adRun('midgame'),4800)}};
+ const tj=toggleJobs;toggleJobs=function(v){tj(v);if(v&&jobMenu)$('jl').insertAdjacentHTML('afterbegin','<button data-j="ad"><b>Watch an ad</b><br>Get $1000 cash</button>')};
+ $('jl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.j!=='ad')return;if(performance.now()-lastRw<90000){toast('No ad ready yet, try again in a minute');return}adRun('rewarded',()=>{pl.cash+=1000;lastRw=lastAd=performance.now();toast('Reward: +$1000')},()=>toast('No ad available right now'))})}
+/* pause when the tab is hidden */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(started&&!paused&&!shopOpen&&!mapOpen&&!window.__adOn)togglePause();try{VSA.ctx&&VSA.ctx.suspend()}catch(e){}}else{try{VSA.ctx&&VSA.ctx.resume()}catch(e){}}});
+/* remember graphics, lower them automatically on a slow device */
+let savedQ=false;try{const sq=VSS.getItem('vs_q');if(sq!==null&&sq!==''&&!isNaN(+sq)){Q=Math.max(0,Math.min(2,+sq));savedQ=true;applyQ()}}catch(e){}
+$('qbtn').addEventListener('click',()=>{savedQ=true;try{VSS.setItem('vs_q',String(Q))}catch(e){}});
+let fr=0,ft=0,lt0=performance.now(),auto=false;
+(function lp(now){const d=(now-lt0)/1000;lt0=now;if(started&&!paused&&!shopOpen&&!mapOpen&&!document.hidden&&!auto&&d<.5){fr++;ft+=d;if(ft>=6){auto=true;if(fr/ft<28&&Q>0&&!savedQ){Q--;applyQ();toast('Graphics lowered for smoother play. Change it in the pause menu.')}}}requestAnimationFrame(lp)})(performance.now())}
 shadeAll();applyQ();Math.random=__R0;
 let last=performance.now();
 (function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started){if(shopOpen||paused||mapOpen)vsEngineStop();if(!shopOpen&&!paused&&!mapOpen){tt+=dt;update(dt)}}else{const a=now/7000;cam.position.set(W/2+Math.cos(a)*170,55,W/2+Math.sin(a)*170);cam.lookAt(W/2,8,W/2)}envUpdate();skyMesh.position.copy(cam.position);ren.render(scene,cam);requestAnimationFrame(frame)})(last);
@@ -1294,6 +1317,6 @@ let last=performance.now();
 window.VS_SDK=sdk;const d=sdk&&sdk.data;
 window.VSS={getItem(k){try{return d?d.getItem(k):localStorage.getItem(k)}catch(e){return null}},setItem(k,v){try{d?d.setItem(k,v):localStorage.setItem(k,v)}catch(e){}}};
 try{sdk&&sdk.game.loadingStart()}catch(e){}
-const g=document.createElement('script');g.textContent=document.getElementById('game').textContent;document.body.appendChild(g);
+const g=document.createElement('script');g.textContent=document.getElementById('game').textContent;document.body.appendChild(g);{const l=document.getElementById('ld');if(l)l.remove()}
 try{sdk&&sdk.game.loadingStop()}catch(e){}})();
 </script></body></html>
