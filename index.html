@@ -1207,8 +1207,18 @@ const folk=MANS.filter(([i,j])=>i>7||j>7).filter((_,n)=>n%3===0).map(([i,j],n)=>
 /* 9. beach, sea, boats and motorbikes */
 {const flat=(w,d,c,x,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),M(c));m.position.set(x,y,W/2);scene.add(m)};flat(16,W+600,0xe8d49a,-15,.08);flat(280,W+600,0x1f86b8,-163,.1)}
 function vehicle(x,z,h,col,type){const c=addCar(x,z,h,'parked',col),g=new THREE.Group(),wheels=[],bx=(w,hh,d,cc,px,py,pz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),M(cc));m.position.set(px,py,pz);g.add(m);return m};
- if(type==='bike'){bx(.45,.4,1.6,col,0,.75,0);bx(.3,.15,.7,0x111111,0,1,-.35);bx(.9,.08,.08,0x222222,0,1.25,.75);for(const pz of[-.85,.85]){const w=new THREE.Group(),t=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.22,12),M(0x111111));t.rotation.z=Math.PI/2;w.add(t);w.position.set(0,.42,pz);g.add(w);wheels.push(w)}
-   const r=new THREE.Group();g.add(r);for(const[w,hh,d,cc,py,pz]of[[.55,.7,.35,0x222831,1.5,-.2],[.38,.38,.38,0xd9a577,2.05,-.1],[.5,.18,.6,0x1d3557,1.1,-.15]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),M(cc));m.position.set(0,py,pz);r.add(m)}r.visible=false;c.rider=r;Object.assign(c,{top:52,pw:1.8,model:'Motorbike'})}
+ if(type==='bike'){const SP=THREE.SphereGeometry,CY=THREE.CylinderGeometry,mm=(geo,cc,px,py,pz,sx,sy,sz,rx)=>{const m=new THREE.Mesh(geo,M(cc));m.position.set(px,py,pz);if(sx)m.scale.set(sx,sy,sz);if(rx)m.rotation.x=rx;g.add(m);return m},dk=0x15171a;
+   mm(new SP(.5,14,10),col,0,.78,-.55,.62,.62,1.55);mm(new SP(.5,12,8),0x1a1a1a,0,1.12,-.35,.62,.2,1.2);mm(new THREE.BoxGeometry(.5,.1,.9),0x2b2f36,0,.42,.35);mm(new SP(.5,12,10),col,0,.78,.9,.55,.75,.35);
+   mm(new CY(.05,.05,1.05,8),0x9aa0a6,0,.82,.95,1,1,1,-.28);mm(new CY(.035,.035,.95,8),0x15171a,0,1.28,.78,1,1,1,Math.PI/2).rotation.z=Math.PI/2;
+   for(const x of[-.47,.47])mm(new CY(.05,.05,.22,8),dk,x,1.28,.78).rotation.z=Math.PI/2;
+   mm(new SP(.5,10,8),0xfff2b0,0,1.22,1.05,.2,.18,.12);mm(new SP(.5,10,8),0xff2222,0,.92,-1.35,.2,.12,.08);mm(new SP(.5,10,8),col,0,.72,1.05,.36,.12,.62);
+   mm(new CY(.06,.07,.7,8),0x8d949c,.32,.34,-.7).rotation.x=Math.PI/2;mm(new THREE.BoxGeometry(.3,.15,.02),0xffffff,0,.62,-1.4);
+   for(const x of[-.4,.4])mm(new CY(.012,.012,.25,5),0x888888,x,1.42,.74);
+   for(const pz of[-.95,.95]){const w=new THREE.Group(),t=new THREE.Mesh(new THREE.TorusGeometry(.31,.11,8,16),M(0x111111));t.rotation.y=Math.PI/2;w.add(t);const hb=new THREE.Mesh(new CY(.2,.2,.14,10),M(0xb8bec6));hb.rotation.z=Math.PI/2;w.add(hb);w.position.set(0,.42,pz);g.add(w);wheels.push(w)}
+   const r=new THREE.Group();g.add(r);const rm=(geo,cc,px,py,pz,rx,rz)=>{const m=new THREE.Mesh(geo,M(cc));m.position.set(px,py,pz);if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;r.add(m);return m};
+   rm(new CY(.24,.2,.7,10),0x222831,0,1.65,-.3,-.18);rm(new SP(.2,12,10),0xd9a577,0,2.2,-.16);rm(new SP(.235,12,8,0,7,0,1.75),col===0xd62828?0xffffff:0xd62828,0,2.24,-.16);
+   for(const x of[-1,1]){rm(new CY(.075,.065,.75,8),0x222831,x*.34,1.55,.22,1.1);rm(new CY(.1,.08,.8,8),0x1d3557,x*.2,1.25,-.12,-.9)}
+   r.visible=false;c.rider=r;Object.assign(c,{top:52,pw:1.8,model:'Motorbike'})}
  else{bx(2.2,.7,4.2,col,0,.55,0);bx(1.5,.5,1,col,0,.55,2.5);bx(1.6,.5,1.1,0xffffff,0,1.1,-.6);bx(1.4,.35,.1,0x1b2530,0,1.35,.05);c.boat=1;Object.assign(c,{top:30,pw:1,model:'Boat'})}
  g.userData={w:wheels};scene.remove(c.mesh);c.mesh=g;scene.add(g);return c}
 vehicle(2*P+5,2*P+28,0,0xd62828,'bike');vehicle(5,3*P+20,0,0x1d4ed8,'bike');vehicle(6*P+5,6*P+20,0,0xf77f00,'bike');vehicle(9*P+5,4*P+20,0,0x2a9d8f,'bike');
