@@ -1461,6 +1461,330 @@ document.addEventListener('visibilitychange',()=>{if(R4rc){if(document.hidden)R4
  const tk=mk(new THREE.CylinderGeometry(1.5,1.5,2.6,14),0x8a6a4a,T.length),cn=mk(new THREE.ConeGeometry(1.7,1.1,14),0x6b4f35,T.length),dm=mk(new THREE.SphereGeometry(1,16,8,0,6.2832,0,1.5708),0x4aa3a0,D.length);
  T.forEach((b,i)=>{const x=b.x+R(-4,4),z=b.z+R(-4,4);m4.compose(v.set(x,b.h+2.1,z),q,sc);tk.setMatrixAt(i,m4);m4.compose(v.set(x,b.h+3.95,z),q,sc);cn.setMatrixAt(i,m4)});
  D.forEach((b,i)=>{m4.compose(v.set(b.x,b.h+.8,b.z),q,sd);dm.setMatrixAt(i,m4)})}
+/* ===== shop interiors ===== */
+const SX=1700,SZ=1400,SI={};
+{const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(SX+x,y,SZ+z);scene.add(m);return m};
+ SI.floor=bx(14,.2,12,0x777777,0,.05,0);SI.wall=[bx(14,4.2,.4,0xcccccc,0,2.1,6.2),bx(14,4.2,.4,0xcccccc,0,2.1,-6.2),bx(.4,4.2,12,0xcccccc,7.2,2.1,0),bx(.4,4.2,12,0xcccccc,-7.2,2.1,0)];SI.roof=bx(14.8,.3,12.8,0xeeeeee,0,4.3,0);
+ SI.counter=bx(5,1.1,1,0x5a3a22,0,.6,3.3);bx(5.2,.12,1.2,0x222222,0,1.2,3.3);
+ SI.door=bx(2,3,.3,0x22cc66,0,1.6,-5.9);SI.door.material.emissive=new THREE.Color(0x116633);
+ SI.shelf=[];for(const x of[-6.4,6.4])for(let k=0;k<3;k++){const s=bx(.8,.1,9,0x4b3a2a,x,.6+k*.9,0),f=[];for(let i=0;i<8;i++)f.push(bx(.5,.5,.6,[0xe74c3c,0xf1c40f,0x3498db,0x2ecc71,0xffffff][(i+k)%5],x,.95+k*.9,-4+i*1.1));SI.shelf.push(s,...f)}
+ SI.clerk=man(0x2d6a4f);SI.clerk.position.set(SX,0,SZ+4.6);SI.clerk.rotation.y=Math.PI;scene.add(SI.clerk);
+ SI.light=new THREE.PointLight(0xfff0d8,0,26);SI.light.position.set(SX,3.6,SZ);scene.add(SI.light)}
+const SIN={gun:[0x2b2f36,0x44484f],clothes:[0xd77aa8,0xf4d6e4],conv:[0x3d8b6a,0xdfe8e3],cafe:[0x6f4e37,0xe9dccb],pizza:[0xb83232,0xf1e3d3],hotdog:[0xd98c2b,0xf6e8c8],burger:[0xd98c2b,0xf6e8c8]};
+function enterShopInt(k){const t=SIN[k]||[0x4a6fa5,0xd9e2ee];SI.wall.forEach(w=>w.material.color.setHex(t[0]));SI.floor.material.color.setHex(t[1]);SI.light.intensity=1.35;inShop={k,ret:{x:pl.x,z:pl.z}};pl.x=SX;pl.z=SZ-3.6;pl.h=yaw=0;toast('Walk to the counter and press F')}
+function leaveShop(){const r=inShop.ret;inShop=null;SI.light.intensity=0;pl.x=r.x;pl.z=r.z}
+{const os0=openShop,b0=bump,ia=interact,up1=update;
+ openShop=function(k){if(!pl.car&&!inShop&&!inHome&&k&&!/^(mod|deal|casino|cg|furn)/.test(k)&&stars()===0&&!job){enterShopInt(k);return}os0(k)};
+ bump=function(o,r){if(inShop&&(o===pl||!o.kind)){o.x=clamp(o.x,SX-6.4,SX+6.4);o.z=clamp(o.z,SZ-5.4,SZ+5.4);if(!(o.x>SX-2.6&&o.x<SX+2.6&&o.z>SZ+2.6&&o.z<SZ+4)){}else o.z=SZ+2.6;return false}return b0(o,r)};
+ interact=function(){if(inShop){if(shopOpen)return;if(near(SX,SZ-5,2.8))leaveShop();else if(near(SX,SZ+2.4,3.4))os0(inShop.k);return}ia()};
+ update=function(dt){up1(dt);if(inShop){const h=near(SX,SZ-5,2.8)?'F – leave the shop':near(SX,SZ+2.4,3.4)?'F – talk to the clerk':'';$('hint').textContent=h;$('hint').style.display=h?'block':'none'}}}
+/* ===== languages: English / Russian / German (menus, shops, trophies, hints) ===== */
+const L10=`HEALTH|ЗДОРОВЬЕ|GESUNDHEIT
+FOOD|ЕДА|ESSEN
+PAUSED|ПАУЗА|PAUSE
+Resume|Продолжить|Weiter
+Graphics|Графика|Grafik
+High|Высокая|Hoch
+Medium|Средняя|Mittel
+Low|Низкая|Niedrig
+Rain|Дождь|Regen
+Driving|Управление|Fahren
+Arrows|Стрелки|Pfeile
+Leave lobby|Покинуть лобби|Lobby verlassen
+My Cars|Мои машины|Meine Autos
+MY CARS|МОИ МАШИНЫ|MEINE AUTOS
+Sound|Звук|Ton
+On|Вкл|An
+Off|Выкл|Aus
+OFF|ВЫКЛ|AUS
+RADIO|РАДИО|RADIO
+KM/H|КМ/Ч|KM/H
+FIRE|ОГОНЬ|FEUER
+ENTER|ВОЙТИ|BETRETEN
+USE|ДЕЙСТВИЕ|NUTZEN
+GUN|ОРУЖИЕ|WAFFE
+BRAKE|ТОРМОЗ|BREMSE
+MUG|ОГРАБИТЬ|RAUBEN
+HORN|СИГНАЛ|HUPE
+GUN SHOP|ОРУЖЕЙНЫЙ|WAFFENLADEN
+Leave (F)|Выйти (F)|Verlassen (F)
+KNOCKED OUT|ВЫ НОКАУТИРОВАНЫ|K.O.
+Leave casino|Покинуть казино|Casino verlassen
+Close|Закрыть|Schließen
+MAP|КАРТА|KARTE
+MISSIONS|МИССИИ|MISSIONEN
+Clear route|Убрать маршрут|Route löschen
+Take missions · Steal cars · Buy guns · Outrun the law|Берите миссии · Угоняйте машины · Покупайте оружие · Уйдите от закона|Missionen · Autos klauen · Waffen kaufen · Der Polizei entkommen
+PLAY SOLO|ИГРАТЬ ОДНОМУ|ALLEIN SPIELEN
+SPAWN AT HOME|НАЧАТЬ ДОМА|ZUHAUSE STARTEN
+MULTIPLAYER|МУЛЬТИПЛЕЕР|MEHRSPIELER
+up to 24 players per lobby|до 24 игроков в лобби|bis zu 24 Spieler pro Lobby
+YOUR NAME|ВАШЕ ИМЯ|DEIN NAME
+HOST|СОЗДАТЬ|HOSTEN
+JOIN|ВОЙТИ|BEITRETEN
+Create a lobby and share the code with your friends.|Создайте лобби и отправьте код друзьям.|Erstelle eine Lobby und teile den Code mit deinen Freunden.
+CREATE LOBBY|СОЗДАТЬ ЛОББИ|LOBBY ERSTELLEN
+Enter the lobby code from the host.|Введите код лобби от хозяина.|Gib den Lobby-Code vom Host ein.
+JOIN LOBBY|ВОЙТИ В ЛОББИ|LOBBY BEITRETEN
+COPY CODE|КОПИРОВАТЬ КОД|CODE KOPIEREN
+PLAYERS|ИГРОКИ|SPIELER
+START GAME|НАЧАТЬ ИГРУ|SPIEL STARTEN
+BACK|НАЗАД|ZURÜCK
+JOBS (B)|РАБОТА (B)|JOBS (B)
+HOW TO PLAY|КАК ИГРАТЬ|SPIELANLEITUNG
+move ·|ходьба ·|laufen ·
+mouse|мышь|Maus
+look ·|обзор ·|umschauen ·
+get in cars, enter shops, talk|сесть в машину, войти в магазин, говорить|Autos, Läden betreten, sprechen
+brake ·|тормоз ·|bremsen ·
+horn ·|сигнал ·|hupen ·
+map ·|карта ·|Karte ·
+jobs ·|работа ·|Jobs ·
+pause|пауза|Pause
+yellow marker|жёлтый маркер|gelbe Markierung
+LET'S GO|ПОЕХАЛИ|LOS GEHT'S
+TROPHIES & STATS|ТРОФЕИ И СТАТИСТИКА|TROPHÄEN & STATISTIK
+SKIP|ПРОПУСТИТЬ|ÜBERSPRINGEN
+CHAT|ЧАТ|CHAT
+Send|Отправить|Senden
+Fists|Кулаки|Fäuste
+FIST|КУЛАК|FAUST
+Pistol|Пистолет|Pistole
+Shotgun|Дробовик|Schrotflinte
+iPad: left thumb moves, right thumb looks, buttons on the right.|iPad: левый палец — движение, правый — обзор, кнопки справа.|iPad: linker Daumen bewegt, rechter schaut, Tasten rechts.
+WASD move|WASD ходьба|WASD laufen
+Mouse look|Мышь — обзор|Maus schauen
+Click fire|Клик — огонь|Klick feuern
+1-4 / X weapons|1-4 / X оружие|1-4 / X Waffen
+F use|F действие|F nutzen
+H mug|H ограбить|H rauben
+Space brake|Пробел — тормоз|Leertaste bremsen
+P pause|P пауза|P Pause
+WASD move/drive|WASD движение/вождение|WASD laufen/fahren
+Shift sprint|Shift бег|Shift sprinten
+Mouse or Q/E look|Мышь или Q/E — обзор|Maus oder Q/E schauen
+Click fire/punch|Клик — огонь/удар|Klick feuern/schlagen
+1-4 weapons|1-4 оружие|1-4 Waffen
+T/G aim|T/G прицел|T/G zielen
+F car / shop / mug|F машина / магазин / грабёж|F Auto / Laden / rauben
+Space handbrake|Пробел — ручник|Leertaste Handbremse
+Coastline City. Two bosses. One empty pocket.|Город у моря. Два босса. Пустые карманы.|Küstenstadt. Zwei Bosse. Leere Taschen.
+daily reward|ежедневная награда|Tagesbelohnung
+DAILY REWARD|ЕЖЕДНЕВНАЯ НАГРАДА|TAGESBELOHNUNG
+day|день|Tag
+FUEL|ТОПЛИВО|TANK
+ammo|патроны|Munition
+Medkit|Аптечка|Verbandskasten
+F – exit car|F – выйти из машины|F – Auto verlassen
+F – enter car|F – сесть в машину|F – Auto betreten
+F – leave the shop|F – выйти из магазина|F – Laden verlassen
+F – talk to the clerk|F – поговорить с продавцом|F – mit dem Verkäufer sprechen
+F – go inside|F – войти|F – hineingehen
+F – go outside|F – выйти|F – nach draußen
+F – sleep|F – спать|F – schlafen
+F – furniture|F – мебель|F – Möbel
+Snack|Перекус|Snack
+health|здоровье|Gesundheit
+food|еда|Essen
+Groceries|Продукты|Lebensmittel
+Lottery Ticket|Лотерейный билет|Lottoschein
+chance to win|шанс выиграть|Gewinnchance
+Hold up the clerk|Ограбить продавца|Verkäufer überfallen
+Needs a loaded gun|Нужен заряженный пистолет|Braucht eine geladene Waffe
+raises wanted|повышает розыск|erhöht Fahndungslevel
+Fuel can|Канистра|Benzinkanister
+Refuel your car|Заправьте машину|Tank dein Auto voll
+Respray Red|Покраска: красный|Lackieren: Rot
+Respray Blue|Покраска: синий|Lackieren: Blau
+Respray Black|Покраска: чёрный|Lackieren: Schwarz
+Respray White|Покраска: белый|Lackieren: Weiß
+Respray Pink|Покраска: розовый|Lackieren: Pink
+Paint job|Покраска|Lackierung
+Repair|Ремонт|Reparatur
+Turbo Engine|Турбо-двигатель|Turbomotor
+Faster + quicker acceleration|Быстрее и лучше разгон|Schneller + bessere Beschleunigung
+Armor Plating|Бронирование|Panzerung
+Half crash/bullet damage|Вдвое меньше урона от ударов и пуль|Halber Crash-/Kugelschaden
+Refuel|Заправка|Tanken
+Sport tires|Спортивные шины|Sportreifen
+top speed per level|макс. скорость за уровень|Höchstgeschwindigkeit pro Stufe
+Rear spoiler|Задний спойлер|Heckspoiler
+Looks fast|Выглядит быстро|Sieht schnell aus
+Pay off the cops|Откупиться от полиции|Polizei bestechen
+Clears your wanted level|Сбрасывает розыск|Löscht dein Fahndungslevel
+Coffee|Кофе|Kaffee
+Croissant|Круассан|Croissant
+Sandwich|Сэндвич|Sandwich
+Slice|Кусок|Stück
+Whole Pizza|Целая пицца|Ganze Pizza
+Cola|Кола|Cola
+Hot Dog|Хот-дог|Hotdog
+Combo|Комбо|Menü
+Food (all)|Еда (всё)|Essen (alle)
+Pizza|Пицца|Pizza
+Coffee Shop|Кофейня|Café
+Restaurant|Ресторан|Restaurant
+Gun Shop|Оружейный|Waffenladen
+Burger Joint|Бургерная|Burgerladen
+Supermarket / 24h|Супермаркет / 24ч|Supermarkt / 24h
+Clothes|Одежда|Kleidung
+Auto Shop|Автосервис|Autowerkstatt
+Casino|Казино|Casino
+Car Dealership|Автосалон|Autohaus
+For Sale|Продаётся|Zu verkaufen
+My Home|Мой дом|Mein Zuhause
+Mission|Миссия|Mission
+Distance driven|Пройдено на машине|Gefahrene Strecke
+Missions done|Миссий выполнено|Missionen erledigt
+Side jobs|Подработки|Nebenjobs
+Daily streak|Серия дней|Tagesserie
+days|дн.|Tage
+First job|Первая работа|Erster Job
+Finish 1 mission|Выполните 1 миссию|Schließe 1 Mission ab
+Rising star|Восходящая звезда|Aufsteiger
+Finish 10 missions|Выполните 10 миссий|Schließe 10 Missionen ab
+City legend|Легенда города|Stadtlegende
+Finish every mission|Выполните все миссии|Schließe alle Missionen ab
+Home owner|Домовладелец|Hausbesitzer
+Buy a property|Купите недвижимость|Kaufe eine Immobilie
+Mansion life|Жизнь в особняке|Leben in der Villa
+Own a mansion|Владейте особняком|Besitze eine Villa
+On the road|В пути|Unterwegs
+Drive 10 km|Проедьте 10 км|Fahre 10 km
+Road warrior|Король дорог|Straßenkrieger
+Drive 50 km|Проедьте 50 км|Fahre 50 km
+Hard worker|Трудяга|Fleißiger Arbeiter
+Finish 5 side jobs|Выполните 5 подработок|Schließe 5 Nebenjobs ab
+Big spender|Транжира|Großverdiener
+Hold|Накопите|Besitze
+Sky high|Высоко в небе|Himmelhoch
+Fly the helicopter|Полетайте на вертолёте|Fliege den Hubschrauber
+Sailor|Моряк|Seemann
+Sail a boat or jet ski|Покатайтесь на лодке или гидроцикле|Fahre ein Boot oder Jetski
+Interior designer|Дизайнер интерьера|Innenarchitekt
+Buy furniture|Купите мебель|Kaufe Möbel
+Taxi|Такси|Taxi
+Pick up riders and drop them off. Pays by distance.|Возите пассажиров. Оплата по расстоянию.|Fahrgäste abholen und absetzen. Bezahlung nach Strecke.
+Pizza Delivery|Доставка пиццы|Pizza-Lieferung
+Three doors against the clock.|Три двери на время.|Drei Türen gegen die Uhr.
+Street Race|Уличная гонка|Straßenrennen
+Six checkpoints against the clock.|Шесть чекпоинтов на время.|Sechs Checkpoints gegen die Uhr.
+Tail a Car|Слежка за машиной|Auto verfolgen
+Stay close but not too close for 40 seconds.|Держитесь рядом, но не слишком близко, 40 секунд.|Bleib 40 Sekunden nah dran, aber nicht zu nah.
+Escort|Сопровождение|Begleitschutz
+Walk a client safely to the meeting.|Безопасно проводите клиента на встречу.|Bring einen Kunden sicher zum Treffen.
+Defend Your Home|Защита дома|Verteidige dein Zuhause
+Beat three waves of intruders.|Отбейте три волны налётчиков.|Schlage drei Wellen Eindringlinge zurück.
+Needs a property.|Нужна недвижимость.|Braucht eine Immobilie.
+Not enough cash|Не хватает денег|Nicht genug Geld
+Not enough chips|Не хватает фишек|Nicht genug Chips
+Already maxed|Уже максимум|Bereits maximal
+Buy a property first|Сначала купите недвижимость|Kaufe zuerst eine Immobilie
+Carjacking!|Угон!|Autodiebstahl!
+Code copied|Код скопирован|Code kopiert
+Collected|Получено|Eingesammelt
+Come again!|Приходите ещё!|Komm bald wieder!
+Delivered|Доставлено|Geliefert
+Energized!|Бодрость!|Voller Energie!
+Equip a loaded gun first|Сначала возьмите заряженное оружие|Rüste zuerst eine geladene Waffe aus
+Finish or fail your current mission first|Сначала завершите текущую миссию|Beende zuerst deine aktuelle Mission
+Finish your mission first|Сначала завершите миссию|Beende zuerst deine Mission
+Home set|Дом выбран|Zuhause festgelegt
+Land first (release Space to descend)|Сначала посадите (отпустите Space для снижения)|Erst landen (Leertaste loslassen zum Sinken)
+Leave your car outside|Оставьте машину снаружи|Lass dein Auto draußen
+Lobby closed|Лобби закрыто|Lobby geschlossen
+Looking sharp!|Выглядите отлично!|Sieht scharf aus!
+No ad available right now|Реклама сейчас недоступна|Gerade keine Werbung verfügbar
+Not a winner|Не повезло|Kein Gewinn
+Not now: finish up and lose the cops first|Не сейчас: закончите дела и уйдите от полиции|Nicht jetzt: erst fertig werden und die Polizei abhängen
+Nothing of that kind right now|Сейчас ничего такого нет|Gerade nichts dergleichen
+Objective complete|Задача выполнена|Ziel erreicht
+Out of ammo|Нет патронов|Keine Munition
+Out of fuel! Visit an Auto Shop or a 24h store|Нет топлива! Заедьте в автосервис или магазин 24ч|Kein Sprit! Besuche eine Werkstatt oder einen 24h-Laden
+Package collected|Посылка получена|Paket abgeholt
+Place a bet on the table|Сделайте ставку на столе|Platziere einen Einsatz auf dem Tisch
+Police helicopter down!|Полицейский вертолёт сбит!|Polizeihubschrauber abgeschossen!
+Police helicopter inbound!|Полицейский вертолёт на подлёте!|Polizeihubschrauber im Anflug!
+Rider on board|Пассажир в машине|Fahrgast an Bord
+Roadblock ahead!|Впереди блокпост!|Straßensperre voraus!
+Sail closer to the beach|Подплывите ближе к пляжу|Fahre näher an den Strand
+See you soon|До скорой встречи|Bis bald
+Spoiler fitted|Спойлер установлен|Spoiler montiert
+Stole a police car!|Угнана полицейская машина!|Polizeiauto gestohlen!
+Tank full|Бак полон|Tank voll
+The cops forgot about you|Полиция о вас забыла|Die Polizei hat dich vergessen
+The register is empty|Касса пуста|Die Kasse ist leer
+Tires fitted|Шины установлены|Reifen montiert
+WINNER!|ПОБЕДА!|GEWONNEN!
+Walk to the counter and press F|Подойдите к прилавку и нажмите F|Geh zur Theke und drücke F
+Welcome home|Добро пожаловать домой|Willkommen zuhause
+Welcome to the Diamond Casino|Добро пожаловать в казино «Даймонд»|Willkommen im Diamond Casino
+You already have it|Это у вас уже есть|Das hast du schon
+You are already driving it|Вы уже за рулём|Du fährst es schon
+You feel rested|Вы отдохнули|Du fühlst dich ausgeruht
+You have arrived|Вы прибыли|Du bist angekommen
+You slept well|Вы хорошо выспались|Du hast gut geschlafen
+Reward|Награда|Belohnung
+Gang turf|Территория банды|Gang-Revier
+clear them out!|зачистите их!|räum sie aus!
+Territory taken|Территория захвачена|Revier erobert
+now pays $100 every 90 s|теперь приносит $100 каждые 90 с|bringt jetzt alle 90 s $100
+Radio off|Радио выключено|Radio aus
+Easy Ride|Лёгкая поездка|Leichte Fahrt
+Package Run|Доставка посылки|Paketlieferung
+Clean Up|Зачистка|Aufräumen
+Heat Wave|Волна жара|Hitzewelle
+Getaway Driver|Водитель для побега|Fluchtfahrer
+Supply Run|Рейс за припасами|Versorgungsfahrt
+Wheels of Fury|Колёса ярости|Räder der Wut
+Bank Job|Ограбление банка|Bankraub
+Final Score|Последний куш|Der letzte Coup
+Gearhead|Автофанат|Autofreak
+Fresh Look|Новый образ|Neuer Look
+Hot Wheels|Горячие колёса|Heiße Reifen
+Debt Collector|Коллектор|Schuldeneintreiber
+Night Courier|Ночной курьер|Nachtkurier
+Supermarket Sweep|Налёт на супермаркет|Supermarkt-Sause
+Armed Response|Вооружённый ответ|Bewaffnete Antwort
+High Roller Run|Заход хайроллера|High-Roller-Tour
+Demolition Derby|Гонка на выживание|Demolition Derby
+Cartel Crossfire|Перестрелка картеля|Kartell-Kreuzfeuer
+Chopper Chase|Погоня за вертолётом|Hubschrauber-Jagd
+Big Score|Большой куш|Der große Coup
+Kingpin|Главарь|Drahtzieher
+Coffee Run|Кофейный рейс|Kaffeefahrt
+Repo Man|Изъятие машины|Der Pfänder
+Hot Dog Heist|Налёт на хот-доги|Hotdog-Raub
+Test Drive|Тест-драйв|Probefahrt
+Last Supper|Последний ужин|Das letzte Abendmahl
+Blackout|Блэкаут|Blackout
+City Takeover|Захват города|Stadtübernahme`.split('\n').map(l=>l.split('|'));
+const L10M={ru:new Map(),de:new Map()};L10.forEach(([e,r,d])=>{L10M.ru.set(e,r);L10M.de.set(e,d)});
+let LGN='en';try{LGN=localStorage.getItem('vs_lang')||'en'}catch(e){}
+function trs(s,L){L=L||LGN;if(L==='en'||!/[A-Za-z]/.test(s))return s;const M=L10M[L];if(!M)return s;if(M.has(s))return M.get(s);
+ let m;if(s.indexOf(' · ')>0&&(m=s.split(' · ')).length>1)return m.map(x=>trs(x,L)).join(' · ');
+ if(m=/^(\d+)\. (.+)$/.exec(s))return m[1]+'. '+trs(m[2],L);
+ if(m=/^(.+?) \((\d+)\)$/.exec(s)){const a=trs(m[1],L);if(a!==m[1])return a+' ('+m[2]+')'}
+ if(m=/^([^:]{2,24}): (.+)$/.exec(s)){const a=trs(m[1],L),b=trs(m[2],L);if(a!==m[1]||b!==m[2])return a+': '+b}
+ if(m=/^\+(\d+) (food|health)$/.exec(s))return'+'+m[1]+' '+trs(m[2],L);
+ if(m=/^(Fuel|FUEL|HP|Car HP|FOOD|ammo|day) ?(.*)$/.exec(s)){const a=trs(m[1],L);if(a!==m[1])return a+' '+m[2]}
+ if(m=/^(\d+)% chance to win \$(\d+)$/.exec(s))return m[1]+'% '+trs('chance to win',L)+' $'+m[2];
+ if(m=/^\+6% top speed per level$/.exec(s))return'+6% '+trs('top speed per level',L);
+ if(m=/^(.*?)\. \$(\d+)$/.exec(s)){const a=trs(m[1]+'.',L);if(a!==m[1]+'.')return a+' $'+m[2]}
+ if(m=/^Hold \$([\d,]+)$/.exec(s))return trs('Hold',L)+' $'+m[1];
+ if(m=/^Reward: (.+)$/.exec(s))return trs('Reward',L)+': '+m[1];
+ if(m=/^WINNER! (.+)$/.exec(s))return trs('WINNER!',L)+' '+m[1];
+ if(m=/^(.+?)( – | - |: )clear them out!$/.exec(s))return m[1]+m[2]+trs('clear them out!',L);
+ return s}
+function trNode(n){const v=n.nodeValue;if(n.__t===v)return;const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(v);n.__o=v;const t=LGN==='en'?v:m[1]+trs(m[2])+m[3];if(t!==v){n.__t=t;n.nodeValue=t}else n.__t=undefined}
+function trAll(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName))continue;if(n.__o!==undefined&&LGN==='en'){n.__t=undefined;n.nodeValue=n.__o;continue}trNodeBase(n)}}
+function trNodeBase(n){const base=n.__o!==undefined&&n.__t!==undefined&&n.__t===n.nodeValue?n.__o:n.nodeValue;const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(base);n.__o=base;const t=LGN==='en'?base:m[1]+trs(m[2])+m[3];n.__t=t!==base?t:undefined;if(n.nodeValue!==t)n.nodeValue=t}
+const trOb=new MutationObserver(rs=>{for(const r of rs){if(r.type==='characterData')trNode(r.target);else for(const a of r.addedNodes){if(a.nodeType===3)trNode(a);else if(a.nodeType===1)trAll(a)}}});
+function setLang(l){LGN=l;try{localStorage.setItem('vs_lang',l)}catch(e){}trOb.disconnect();trAll(document.body);if(l!=='en')trOb.observe(document.body,{childList:true,subtree:true,characterData:true});for(const b of document.querySelectorAll('.lgbtn'))b.textContent=({en:'English',ru:'Русский',de:'Deutsch'})[l]}
+function nextLang(){setLang(({en:'ru',ru:'de',de:'en'})[LGN])}
+{const mk=(css)=>{const b=document.createElement('button');b.className='lgbtn';b.style.cssText=css;b.textContent='English';b.onclick=nextLang;return b};
+ const sb=mk('position:fixed;right:14px;top:14px;z-index:30;padding:8px 14px;border-radius:10px;border:2px solid #ffd400;background:#000b;color:#ffd400;font:700 14px Arial');$('start').appendChild(sb);
+ const pb=document.createElement('button');pb.className='lgbtn';pb.textContent='English';pb.onclick=nextLang;$('pause').insertBefore(pb,$('pause').querySelector('div'));setLang(LGN)}
 shadeAll();applyQ();Math.random=__R0;
 let last=performance.now();
 (function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started){if(shopOpen||paused||mapOpen)vsEngineStop();if(!shopOpen&&!paused&&!mapOpen){tt+=dt;update(dt)}}else{const a=now/7000;cam.position.set(W/2+Math.cos(a)*170,55,W/2+Math.sin(a)*170);cam.lookAt(W/2,8,W/2)}envUpdate();skyMesh.position.copy(cam.position);ren.render(scene,cam);requestAnimationFrame(frame)})(last);
