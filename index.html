@@ -1958,6 +1958,18 @@ function R6build(){try{
 (function(){if(typeof THREE.GLTFLoader==='undefined')return;const ld=new THREE.GLTFLoader(),NM=[['Tree.glb',5.5,8],['Tree2.glb',6,6],['Tree3.glb',5,6],['Pine.glb',6.5,6],['Pine2.glb',7,5],['Bush with Flowers.glb',1.3,14],['Bush.glb',1.2,10],['Flower Group.glb',.7,16],['Grass Wispy.glb',.6,26],['Rock Medium.glb',1.1,6],['Twisted Tree.glb',5,4]];let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
  NM.forEach(([f,h,n])=>ld.load('assets/nature/'+encodeURIComponent(f),g=>{try{const m=g.scene;m.traverse(o=>{if(o.isMesh&&o.material){const q=o.material;if(!q.__l){q.__l=new THREE.MeshLambertMaterial({map:q.map,color:q.color,vertexColors:!!q.vertexColors,transparent:q.transparent,opacity:q.opacity,alphaTest:q.alphaTest,side:THREE.DoubleSide})}o.material=q.__l}});const bb=new THREE.Box3().setFromObject(m),sc=h/Math.max(.01,bb.getSize(new THREE.Vector3()).y);
   for(let i=0;i<n;i++){const c=m.clone(true);const back=i%2,x=20+rn()*(W-40),z=back?W+76+rn()*34:W+13+rn()*22;if([2*P,5*P,8*P].some(v=>Math.abs(x-v)<8))continue;c.position.set(x,0,z);c.rotation.y=rn()*6.28;c.scale.setScalar(sc*(.8+rn()*.5));scene.add(c)}}catch(e){console.warn('nature',e)}},undefined,()=>{}))})();
+/* R7: real photo textures for roads, ground, lawns, pavements (optional files in textures/) */
+(function(){const TL=new THREE.TextureLoader(),ld=(f,cb)=>TL.load('textures/'+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.encoding=THREE.sRGBEncoding;try{cb(t)}catch(e){console.warn('R7',e)}},undefined,()=>{});
+ const sc=(m,tile)=>{const p=m.geometry.parameters;if(!p||!p.width)return;const uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*p.width/tile,uv.getY(i)*p.height/tile);uv.needsUpdate=true};
+ const lin=c=>new THREE.Color(c).convertSRGBToLinear().getHex(),GR=[0x3b6a2c,lin(0x4f8a3c)],PV=[0x6a6d71];
+ ld('asphalt2.jpg',t=>{const im=t.image,c=roadTex.image,g=c.getContext('2d');c.width=512;c.height=256;g.drawImage(im,0,0,512,512,0,0,512,256);g.fillStyle='rgba(255,255,255,.1)';g.fillRect(0,0,512,256);g.scale(2,2);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(0,24,256,16);g.fillRect(0,88,256,16);g.fillStyle='#e8c33a';g.fillRect(0,61,256,2);g.fillRect(0,65,256,2);g.fillStyle='#ddd';g.fillRect(0,3,256,3);g.fillRect(0,122,256,3);roadTex.encoding=THREE.sRGBEncoding;roadTex.needsUpdate=true});
+ ld('conc.jpg',t=>{const c=gTex.image,g=c.getContext('2d');c.width=c.height=512;g.drawImage(t.image,0,0);g.fillStyle='rgba(20,22,26,.22)';g.fillRect(0,0,512,512);gTex.encoding=THREE.sRGBEncoding;gTex.needsUpdate=true});
+ ld('grass.jpg',tg=>{ld('tile.jpg',tp=>{ld('asphalt2.jpg',ta=>{
+  scene.traverse(o=>{if(!o.isMesh||!o.material||!o.geometry||!o.geometry.parameters)return;const m=o.material;if(m.isMeshBasicMaterial||Array.isArray(m)||m.map||!m.color)return;const h=m.color.getHex();
+   if(GR.includes(h)){m.map=tg;m.color.set(0xd0d0d0);m.needsUpdate=true;sc(o,6)}else if(PV.includes(h)){m.map=tp;m.color.set(0xb8b8b8);m.needsUpdate=true;sc(o,4)}});
+  if(R5RM[0]){const m=R5RM[0];m.map=ta;m.color.set(0x909090);m.needsUpdate=true;scene.traverse(o=>{if(o.isMesh&&o.material===m)sc(o,8)})}
+ })})});
+})();
 shadeAll();applyQ();Math.random=__R0;
 let last=performance.now();
 (function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started){if(shopOpen||paused||mapOpen)vsEngineStop();if(!shopOpen&&!paused&&!mapOpen){tt+=dt;update(dt)}}else{const a=now/7000;cam.position.set(W/2+Math.cos(a)*170,55,W/2+Math.sin(a)*170);cam.lookAt(W/2,8,W/2)}envUpdate();skyMesh.position.copy(cam.position);ren.render(scene,cam);requestAnimationFrame(frame)})(last);
