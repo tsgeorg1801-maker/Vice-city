@@ -1981,6 +1981,22 @@ function R6build(){try{
  const cb=$('cbox');if(cb)cb.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s],[data-b]');if(b&&!cBusy)pl8('chip-lay-1',.8)},true);
  new THREE.TextureLoader().load('textures/wall.jpg',t=>{try{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;const h=new THREE.Color(0x555a60).getHex();scene.traverse(o=>{if(!o.isMesh||!o.material||o.material.map||!o.material.color||!o.geometry||!o.geometry.parameters||o.geometry.parameters.width!==21||o.geometry.parameters.depth!==17)return;const m=o.material;m.map=t;m.color.set(0xb0b0b0);m.needsUpdate=true;const uv=o.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*4,uv.getY(i)*3.4);uv.needsUpdate=true})}catch(e){console.warn('R8',e)}},undefined,()=>{});
 })();
+/* R9: Quaternius Modular Men/Women as pedestrians and cashiers (pool of animated skinned characters near the player; far ones keep the cheap blocky model) */
+(function(){if(typeof THREE.GLTFLoader==='undefined'||typeof peds==='undefined')return;
+ const FN=['ch_casual','ch_woman','ch_biz','ch_suit'],SRC=[],POOL=12,RP=peds.filter(p=>!p.tgt);let left=FN.length;
+ const par=(a,b,f)=>{f(a,b);for(let i=0;i<a.children.length;i++)par(a.children[i],b.children[i],f)};
+ const skc=src=>{const sl=new Map(),cl=new Map(),c=src.clone();par(src,c,(a,b)=>{sl.set(b,a);cl.set(a,b)});c.traverse(n=>{if(!n.isSkinnedMesh)return;const sm=sl.get(n),sb=sm.skeleton.bones;n.skeleton=sm.skeleton.clone();n.bindMatrix.copy(sm.bindMatrix);n.skeleton.bones=sb.map(x=>cl.get(x));n.bind(n.skeleton,n.bindMatrix)});return c};
+ FN.forEach(n=>new THREE.GLTFLoader().load('models/'+n+'.glb',g=>{try{g.scene.traverse(o=>{if(o.isMesh){const f=m=>new THREE.MeshLambertMaterial({color:m.color,map:m.map,skinning:true,vertexColors:!!m.vertexColors});o.material=Array.isArray(o.material)?o.material.map(f):f(o.material);o.frustumCulled=false}});SRC.push({s:g.scene,a:g.animations})}catch(e){console.warn('R9',e)}if(--left===0)init()},undefined,()=>{if(--left===0)init()}));
+ let slots=[],acc=0;
+ function init(){if(!SRC.length)return;for(let i=0;i<POOL;i++){const sr=SRC[i%SRC.length],inst=skc(sr.s),bb=new THREE.Box3().setFromObject(sr.s),sc=1.8/Math.max(.1,bb.getSize(new THREE.Vector3()).y),h=new THREE.Group();inst.scale.multiplyScalar(sc);inst.position.y=-bb.min.y*sc;h.add(inst);const mx=new THREE.AnimationMixer(inst),ca=n=>{const c=sr.a.find(a=>a.name===n);return c?mx.clipAction(c):null},idle=ca('Idle'),walk=ca('Walk');if(idle)idle.play();slots.push({h,mx,idle,walk,own:null,hid:[],mode:0,px:0,pz:0})}
+  const up9=update;update=function(dt){up9(dt);try{tick(dt)}catch(e){if(!tick.w){tick.w=1;console.warn('R9 tick',e)}}}}
+ function free(s){if(!s.own)return;for(const c of s.hid)c.visible=true;s.hid=[];if(s.h.parent)s.h.parent.remove(s.h);s.own=null}
+ function tick(dt){acc-=dt;if(acc<=0){acc=.35;const c=[];for(const p of RP)if(p.m&&p.m.parent&&p.fall<=0)c.push({o:p.m,p});for(const k of R5K)if(k.m&&k.m.parent)c.push({o:k.m,p:null});for(const e of c)e.d=Math.hypot(e.o.position.x-pl.x,e.o.position.z-pl.z);c.sort((a,b)=>a.d-b.d);const want=c.slice(0,POOL).filter(e=>e.d<36),wo=new Set(want.map(e=>e.o));
+   for(const s of slots)if(s.own&&!wo.has(s.own.o))free(s);
+   const have=new Set(slots.filter(s=>s.own).map(s=>s.own.o));
+   for(const e of want){if(have.has(e.o))continue;const s=slots.find(q=>!q.own);if(!s)break;s.own=e;s.hid=[];for(const ch of e.o.children)if(ch.visible){ch.visible=false;s.hid.push(ch)}e.o.add(s.h);s.mode=-1;s.px=e.o.position.x;s.pz=e.o.position.z}}
+  for(const s of slots){if(!s.own)continue;const o=s.own.o,mv=Math.hypot(o.position.x-s.px,o.position.z-s.pz)/Math.max(dt,.001);s.px=o.position.x;s.pz=o.position.z;const m=(s.own.p&&(s.own.p.sp||0)>.4&&mv<30)?1:0;if(m!==s.mode&&s.idle&&s.walk){const a=m?s.walk:s.idle,b=m?s.idle:s.walk;a.reset().play();a.crossFadeFrom(b,.25,false);s.mode=m}s.mx.update(dt*(s.mode?Math.min(1.6,Math.max(.6,(s.own.p.sp||1)/1.8)):1))}}
+})();
 shadeAll();applyQ();Math.random=__R0;
 let last=performance.now();
 (function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started){if(shopOpen||paused||mapOpen)vsEngineStop();if(!shopOpen&&!paused&&!mapOpen){tt+=dt;update(dt)}}else{const a=now/7000;cam.position.set(W/2+Math.cos(a)*170,55,W/2+Math.sin(a)*170);cam.lookAt(W/2,8,W/2)}envUpdate();skyMesh.position.copy(cam.position);ren.render(scene,cam);requestAnimationFrame(frame)})(last);
