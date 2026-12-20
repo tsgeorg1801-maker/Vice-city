@@ -1999,6 +1999,14 @@ function R6build(){try{
   if(C.rain&&VSA.master&&!rs){rs=VSA.ctx.createBufferSource();rg=VSA.ctx.createGain();rg.gain.value=0;rs.buffer=C.rain;rs.loop=true;rs.connect(rg);rg.connect(VSA.master);rs.start()}
   if(rg){const inside=typeof inShop!=='undefined'&&inShop,t=(rain>.05?rain:0)*(inside?.12:.38);rg.gain.value+=(t-rg.gain.value)*Math.min(1,dt*1.5)}}catch(e){}}
 })();
+(function(){const MU=[['Night Shift','nightlife'],['Beach Racer','beach'],['Synth Type','synthtype'],['Neon Night','neon'],['Unwind','unwind'],['Fade Away','fadeaway'],['Midnight Drive','midnight']];
+for(const m of MU)R4RAD.push({n:m[0],f:'sounds/mus_'+m[1]+'.mp3'});
+const t0=R4rTick;R4rTick=function(){const S=R4RAD[R4rs];if(S&&S.f)return;t0()};
+let src=null;function stp(){if(src){try{src.stop()}catch(e){}src=null}}
+const n0=R4radioNext;
+R4radioNext=function(){n0();stp();const S=R4RAD[R4rs];if(!S||!S.f||!R4rc)return;
+const go=b=>{if(R4RAD[R4rs]!==S)return;stp();src=R4rc.createBufferSource();src.buffer=b;src.loop=true;src.connect(R4rg);src.start()};
+if(S.b)go(S.b);else fetch(S.f).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>R4rc.decodeAudioData(a,ok,no))).then(b=>{S.b=b;go(b)}).catch(()=>{})}})();
 shadeAll();applyQ();Math.random=__R0;
 let last=performance.now();
 (function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started){if(shopOpen||paused||mapOpen)vsEngineStop();if(!shopOpen&&!paused&&!mapOpen){tt+=dt;update(dt)}}else{const a=now/7000;cam.position.set(W/2+Math.cos(a)*170,55,W/2+Math.sin(a)*170);cam.lookAt(W/2,8,W/2)}envUpdate();skyMesh.position.copy(cam.position);ren.render(scene,cam);requestAnimationFrame(frame)})(last);

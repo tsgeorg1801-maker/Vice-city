@@ -14,3 +14,8 @@ Shop interior models via Poly Pizza (https://poly.pizza), licenses CC-BY 3.0 or 
 - Casino sounds: Kenney Casino Audio (CC0). Road props (barriers, cones, dumpster): Kenney City Kit Roads (CC0). Wall texture: ambientCG Concrete049 (CC0)
 - Footstep, punch and crash sounds: Kenney Impact Sounds (CC0)
 - Gun sounds, weapon switch: q009 (CC BY 3.0). Shotgun/CZ/SKS samples: Vincent Sevedge, 2009 (CC BY 3.0). Siren, rain on window loop: OpenGameArt contributors. Interface sounds: Kenney Interface Sounds (CC0)
+
+Radio music (sounds/mus_*.mp3, shortened loops):
+- "Neon Night" - Free CCA Synthwave Music For Games - CC BY (credit required)
+- "Unwind", "Fade Away" - CC0 Game Music Vol. 1 (CC0)
+- "Night Shift"/"Beach Racer" (Retroracing), "Synth Type", "Midnight Drive" - OpenGameArt contributors
