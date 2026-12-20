@@ -2000,7 +2000,7 @@ function R6build(){try{
   if(rg){const inside=typeof inShop!=='undefined'&&inShop,t=(rain>.05?rain:0)*(inside?.12:.38);rg.gain.value+=(t-rg.gain.value)*Math.min(1,dt*1.5)}}catch(e){}}
 })();
 (function(){const MU=[['Night Shift','nightlife'],['Beach Racer','beach'],['Synth Type','synthtype'],['Neon Night','neon'],['Unwind','unwind'],['Fade Away','fadeaway'],['Midnight Drive','midnight']];
-for(const m of MU)R4RAD.push({n:m[0],f:'sounds/mus_'+m[1]+'.mp3'});
+R4RAD.length=0;for(const m of MU)R4RAD.push({n:m[0],f:'sounds/mus_'+m[1]+'.mp3'});
 const t0=R4rTick;R4rTick=function(){const S=R4RAD[R4rs];if(S&&S.f)return;t0()};
 let src=null;function stp(){if(src){try{src.stop()}catch(e){}src=null}}
 const n0=R4radioNext;
