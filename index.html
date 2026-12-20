@@ -1868,7 +1868,7 @@ const R5C=[],R5K=[],R5G=[],R5T=[],R5S=[],R5RM=[],R5X=W+115;window.R5B=[];
  for(let z=14;z<W-8;z+=16)flat(W+74.6,W+75.4,z,z+7,0xe8e8e8,.08);
  flat(0,W+12,W+4,W+118,0x3b6a2c,.03);flat(0,W+12,W+51,W+65,0x1c1e21,.06);for(const xr of[2*P,5*P,8*P])flat(xr-7,xr+7,W,W+118,0x1c1e21,.06);flat(0,W+12,W+47,W+51,0x6a6d71,.07);flat(0,W+12,W+65,W+69,0x6a6d71,.07);
  for(let x=10;x<W;x+=16)flat(x,x+7,W+57.6,W+58.4,0xe8e8e8,.08);
- const KS={gun:[0x2b2f36,0x5a5f68],cloth:[0xd77aa8,0xf4d6e4],conv:[0x3d8b6a,0xdfe8e3],food:[0xd98c2b,0xf6e8c8],cafe:[0x6f4e37,0xe9dccb],pizza:[0xb83232,0xf1e3d3],hotdog:[0xd98c2b,0xf6e8c8],mod:[0x3a4a5a,0x666b72]},
+ const KS={gun:[0x2b2f36,0x5a5f68],cloth:[0xd77aa8,0xcfa5b8],conv:[0x3d8b6a,0xa9bdb3],food:[0xd98c2b,0xb89a68],cafe:[0x6f4e37,0xa8917a],pizza:[0xb83232,0xb89a88],hotdog:[0xd98c2b,0xb89a68],mod:[0x3a4a5a,0x666b72]},
  list=stores.filter(q=>KS[q.k]),keep=new Set();stores.forEach(q=>{if(!list.includes(q)){q.sg&&keep.add(q.sg);q.r&&keep.add(q.r)}});
  const hideOld=(ox,oz)=>{for(const ch of scene.children){const g=ch.geometry;if(!g||!g.parameters||!ch.visible||keep.has(ch))continue;const p=ch.position;if(g.type==='CylinderGeometry'&&g.parameters.radiusTop===1.6&&Math.abs(p.x-ox)<.6&&Math.abs(p.z-oz)<.6)ch.visible=false;else if(g.type==='PlaneGeometry'&&g.parameters.width===10&&g.parameters.height===2.5&&Math.abs(p.y-5)<.01&&Math.abs(p.x-ox)<.6&&Math.abs(p.z-oz)<8)ch.visible=false}};
  const rowZ=[];{let z=22;for(let i=0;i<Math.ceil(list.length/2);i++){for(const rd of[2*P,7*P])if(z+8>rd-7&&z-8<rd+7)z=rd+15;rowZ.push(z);z+=34}}
