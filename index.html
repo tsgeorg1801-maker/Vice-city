@@ -1933,7 +1933,7 @@ function R6build(){try{
  for(const rd of[2*P,7*P]){const z=rd-15;for(const dx of[-2.2,0,2.2]){R6put('r_construction-barrier',{w:2},W+75+dx*1.2,0,z,0)}col(W+75,z,4,.8);for(const dx of[-4.5,4.5])R6put('r_construction-cone',{h:.8},W+75+dx,0,z+(dx>0?1.2:-1.2),0)}
  const R=R5R,cars=['sedan','suv','hatchback-sports','van','taxi','sedan-sports','suv-luxury','delivery','police','truck','ambulance','garbage-truck','firetruck','q_sports','q_police','q_taxi','q_suv','q_car','pickup'],L={van:5,delivery:5.2,truck:5.4,ambulance:5.2,'garbage-truck':6,firetruck:6.4,suv:4.6,'suv-luxury':4.8};
  R.forEach((z,i)=>{if(i<R.length-1){const zg=(z+R[i+1])/2;for(const x of[W+66.6,W+83.4]){R6put(i%3?'tree-large':'tree-small',{h:i%3?5.2:3.6},x,0,zg,0);col(x,zg,.45,.45)}}
-  const side=i%2,nm=cars[(i*5+3)%cars.length],x=side?W+80.2:W+69.8;if(Math.abs(z-2*P)>9&&Math.abs(z-7*P)>9){const g=R6put(nm,{l:nm==='pickup'?5:L[nm]||4.3,lg:nm.startsWith('q_')||nm==='pickup'},x,0,z+(i%3-1)*3,side?Math.PI:0);if(g)col(x,z+(i%3-1)*3,1.05,2.2)}});
+  const side=i%2,nm=cars[(i*5+3)%cars.length],x=side?W+80.2:W+69.8;if(Math.abs(z-2*P)>9&&Math.abs(z-7*P)>9&&!(side&&Math.abs(z+(i%3-1)*3-(R[Math.min(2,R.length-1)]+34))<9)){const g=R6put(nm,{l:nm==='pickup'?5:L[nm]||4.3,lg:nm.startsWith('q_')||nm==='pickup'},x,0,z+(i%3-1)*3,side?Math.PI:0);if(g)col(x,z+(i%3-1)*3,1.05,2.2)}});
  for(const q of R5S){const{cx,cz,f,k}=q,ff=cx+f*10,ry=f>0?Math.PI/2:-Math.PI/2;
   if(k==='gun'){const GN=['gun_pistol','gun_revolver','gun_shotgun','gun_smg','gun_rifle','gun_sniper'];GN.forEach((g,i)=>{R6put(g,{l:i>3?1.7:i>1?1.5:.8,lg:1},cx-f*9.5,1.7+(i%2)*.9,cz-5.2+i*2,0)})}
   if(k==='conv')R6put('atm',{h:1.9},ff+f*1.3,0,cz+4.6,ry);}
@@ -2013,9 +2013,9 @@ function init(){for(const o of scene.children){if(o.isLight||o.isPoints||o.isSpr
 const u0=update;update=function(dt){u0(dt);if(!started||st)return;T+=dt;if(T<.35)return;T=0;if(++t0>8){init();st=1}};
 const r0=ren.render.bind(ren),hid=[];
 ren.render=function(s,c){if(st&&s===scene){const cx=c.position.x,cz=c.position.z;for(let i=C.length;i--;){const k=C[i],o=k.o;if(o.position.distanceToSquared(k.p)>.01||!o.parent){C.splice(i,1);continue}const dx=k.x-cx,dz=k.z-cz,D=170+k.r;if(o.visible&&dx*dx+dz*dz>D*D){o.visible=false;hid.push(o)}}}r0(s,c);for(let i=hid.length;i--;)hid[i].visible=true;hid.length=0};})();
-(function(){let T=0;const done=new WeakSet();
+(function(){let T=0;const done=new WeakSet();const mk0=mkCar;mkCar=function(a,b,c){const g=mk0(a,b,c);g.userData.mk=1;g.userData.fty=c;return g};
 function sw(c){const m=c.mesh;if(!m||done.has(m))return;let nm=0,L=0;
-if(c.model==='Motorbike'&&R6.c.moto){nm='moto';L=2.5}else if(R6.c.taxi&&m.children.some(ch=>ch.material===signM)){nm='taxi';L=4.5}
+if(c.model==='Motorbike'&&R6.c.moto){nm='moto';L=2.5}else if(R6.c.taxi&&m.children.some(ch=>ch.material===signM)){nm='taxi';L=4.5}else if(c.kind==='parked'&&!c.model&&!c.fly&&m.userData&&m.userData.w&&m.userData.w.length===4&&m.children.length<=28){const PP=['sedan','sedan-sports','hatchback-sports','suv','suv-luxury','van','delivery'],LS={sedan:4.4,'sedan-sports':4.4,'hatchback-sports':4,suv:4.6,'suv-luxury':4.8,van:5,delivery:5.2};nm=PP[Math.abs(Math.round(c.x*7+c.z*13))%PP.length];L=LS[nm];if(!R6.c[nm])nm=0}
 if(!nm)return;done.add(m);for(const ch of m.children)if(ch!==c.rider)ch.visible=false;if(m.userData)m.userData.w=[];
 const b=R6fit(nm,{l:L,lg:1});if(!b)return;const w=new THREE.Group();w.rotation.y=nm==='moto'?Math.PI:0;w.add(b);m.add(w)}
 const u0=update;update=function(dt){u0(dt);T+=dt;if(T<.5)return;T=0;if(!R6||!R6.c.moto)return;for(const c of cars)if(c&&c.mesh)sw(c)}})();
