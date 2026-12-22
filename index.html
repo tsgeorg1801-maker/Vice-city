@@ -2047,35 +2047,35 @@ document.addEventListener('click',e=>{const t=e.target;if(!t)return;if(t.id==='j
 {const mine=id=>MP.me!=='me'&&String(id)===String(MP.me),
  nm=id=>mine(id)?(MP.name||'You'):(MP.rem[id]&&MP.rem[id].n)||'Player',
  send=k=>{if(!MP.on)return;if(MP.host)mpBcast({t:'E',i:0,k});else if(MP.hc&&MP.hc.open)MP.hc.send({t:'e',k})},
- CO={},R1=v=>Math.round(v*10)/10;
-window.__CO=CO;
+ CO={},R1=v=>Math.round(v*10)/10,ext=c=>'|'+((c.mesh.userData.ty)||'sedan')+'|'+((c.mesh.userData.col)||0xc0392b);
+window.__CO=CO;let uidn=0;
 /* --- car keys: home position of each parked car, the same on every device --- */
 function tagCars(){for(const c of cars)if(c.hk===undefined&&c.kind==='parked'&&!c.mpAway&&c.x>-2000){c.hk=Math.round(c.x)+','+Math.round(c.z)}}
 setInterval(()=>{if(started&&MP.on)tagCars()},700);
-function coApply(k){const e=CO[k];if(!e)return;const c=cars.find(c=>c.hk===k);if(!c||mine(e.by))return;const sig=e.by+'|'+e.m+'|'+e.x+'|'+e.z+'|'+e.h;if(c.mpSig===sig)return;c.mpSig=sig;
+function coApply(k){const e=CO[k];if(!e)return;let c=cars.find(c=>c.hk===k);if(!c&&e.m!==1&&e.ty&&!mine(e.by)){c=addCar(e.x,e.z,e.h,'parked',e.col,e.ty);c.hk=k;c.v=0}if(!c||mine(e.by))return;const sig=e.by+'|'+e.m+'|'+e.x+'|'+e.z+'|'+e.h;if(c.mpSig===sig)return;c.mpSig=sig;
  if(e.m===1){c.mpAway=1;c.mpLock=null;c.x=-3000;c.z=-3000;c.v=0;c.mesh.position.set(-3000,0,-3000)}
  else{c.mpAway=0;c.x=e.x;c.z=e.z;c.h=e.h;c.v=0;c.mesh.position.set(e.x,0,e.z);c.mesh.rotation.y=e.h;c.mpLock=e.m===2?e.by:null;if(c.kind==='mine')c.kind='parked'}}
-function coSet(k,by,m,x,z,h){if(m===0&&!CO[k])return;CO[k]={by,m,x,z,h};coApply(k)}
+function coSet(k,by,m,x,z,h,ty,col){if(m===0&&!CO[k]&&!(ty&&k[0]==='u'))return;CO[k]={by,m,x,z,h,ty,col};coApply(k)}
 setInterval(()=>{if(MP.on)for(const k in CO)coApply(k)},1000);
 /* --- incoming extended events --- */
 const e0=mpEvtIn;
 mpEvtIn=function(i,k){if(typeof k!=='string'||k[1]!=='|'){e0(i,k);return}const p=k.split('|');
- if(p[0]==='o'){coSet(p[1],i,+p[2],+p[3],+p[4],+p[5])}
+ if(p[0]==='o'){coSet(p[1],i,+p[2],+p[3],+p[4],+p[5],p[6],+p[7])}
  else if(p[0]==='d'){if(!mine(p[1]))return;if(pl.dead||pl.x>900||(typeof inHome!=='undefined'&&inHome))return;const a=Math.min(60,+p[2]||0);pl.hp-=a;pl.lastAtk=i;pl.lastAtkT=performance.now();vsSfx('punch')}
  else if(p[0]==='x'){toast(nm(p[1])+' killed '+nm(p[2]));if(mine(p[1])){pl.cash+=150;pl.lastAtk=null}}};
 /* host: forget cars of a player who left and free them where he left them */
-const d0=mpDel;mpDel=function(id){const r=MP.rem[id];for(const k in CO)if(String(CO[k].by)===String(id)){const e=CO[k];if(e.m===1&&r)coSet(k,id,0,R1(r.x),R1(r.z),R1(r.h));delete CO[k]}d0(id)};
+const d0=mpDel;mpDel=function(id){const r=MP.rem[id];for(const k in CO)if(String(CO[k].by)===String(id)){const e=CO[k];if(e.m===1&&r)coSet(k,id,0,R1(r.x),R1(r.z),R1(r.h),e.ty,e.col);delete CO[k]}d0(id)};
 /* host re-announces occupancy so late joiners learn it */
-setInterval(()=>{if(MP.on&&MP.host)for(const k in CO){const e=CO[k];if(e.m===0)continue;mpBcast({t:'E',i:e.by,k:'o|'+k+'|'+e.m+'|'+e.x+'|'+e.z+'|'+e.h})}},4000);
+setInterval(()=>{if(MP.on&&MP.host)for(const k in CO){const e=CO[k];if(e.m===0)continue;mpBcast({t:'E',i:e.by,k:'o|'+k+'|'+e.m+'|'+e.x+'|'+e.z+'|'+e.h+(e.ty?'|'+e.ty+'|'+e.col:'')})}},4000);
 /* --- what I drive / lock --- */
 let lastK=null,lastC=null;
-setInterval(()=>{if(!MP.on)return;const c=pl.car,k=c&&c.hk||null;
- if(k!==lastK){if(lastK&&lastC){const lc=lastC;const m=lc.mpMyLock?2:0;send('o|'+lastK+'|'+m+'|'+R1(lc.x)+'|'+R1(lc.z)+'|'+R1(lc.h));CO[lastK]={by:MP.me,m,x:R1(lc.x),z:R1(lc.z),h:R1(lc.h)};if(m===0)delete CO[lastK]}
-  if(k){send('o|'+k+'|1|'+R1(c.x)+'|'+R1(c.z)+'|'+R1(c.h));CO[k]={by:MP.me,m:1,x:R1(c.x),z:R1(c.z),h:R1(c.h)}}
+setInterval(()=>{if(!MP.on)return;const c=pl.car;if(c&&!c.hk&&c.kind==='mine')c.hk='u'+MP.me+'_'+(++uidn)+'_'+((Math.random()*1e4)|0);const k=c&&c.hk||null;
+ if(k!==lastK){if(lastK&&lastC){const lc=lastC;const m=lc.mpMyLock?2:0;send('o|'+lastK+'|'+m+'|'+R1(lc.x)+'|'+R1(lc.z)+'|'+R1(lc.h)+ext(lc));CO[lastK]={by:MP.me,m,x:R1(lc.x),z:R1(lc.z),h:R1(lc.h)};if(m===0)delete CO[lastK]}
+  if(k){send('o|'+k+'|1|'+R1(c.x)+'|'+R1(c.z)+'|'+R1(c.h)+ext(c));CO[k]={by:MP.me,m:1,x:R1(c.x),z:R1(c.z),h:R1(c.h)}}
   lastK=k;lastC=k?c:null}},200);
 const en0=enterCar;enterCar=function(c){if(MP.on&&c.mpLock!=null&&!mine(c.mpLock)){toast('Locked by '+nm(c.mpLock));vsSfx('horn');return}c.mpMyLock=false;en0(c)};
-function toggleLock(){if(!MP.on)return;let c=pl.car;if(!c){c=pl.last;if(!c||c.dead||Math.hypot(c.x-pl.x,c.z-pl.z)>7||c.kind==='traffic')return}if(c.hk===undefined)return;c.mpMyLock=!c.mpMyLock;c.mpLock=c.mpMyLock?MP.me:null;toast(c.mpMyLock?'Car locked':'Car unlocked');vsSfx('doorClose');
- if(!pl.car){const m=c.mpMyLock?2:0;send('o|'+c.hk+'|'+m+'|'+R1(c.x)+'|'+R1(c.z)+'|'+R1(c.h));if(m)CO[c.hk]={by:MP.me,m,x:R1(c.x),z:R1(c.z),h:R1(c.h)};else delete CO[c.hk]}}
+function toggleLock(){if(!MP.on)return;let c=pl.car;if(!c){c=pl.last;if(!c||c.dead||Math.hypot(c.x-pl.x,c.z-pl.z)>7||c.kind==='traffic')return}if(c.hk===undefined)c.hk='u'+MP.me+'_'+(++uidn)+'_'+((Math.random()*1e4)|0);c.mpMyLock=!c.mpMyLock;c.mpLock=c.mpMyLock?MP.me:null;toast(c.mpMyLock?'Car locked':'Car unlocked');vsSfx('doorClose');
+ if(!pl.car){const m=c.mpMyLock?2:0;send('o|'+c.hk+'|'+m+'|'+R1(c.x)+'|'+R1(c.z)+'|'+R1(c.h)+ext(c));if(m)CO[c.hk]={by:MP.me,m,x:R1(c.x),z:R1(c.z),h:R1(c.h)};else delete CO[c.hk]}}
 document.body.insertAdjacentHTML('beforeend','<button id="bLock" style="position:fixed;right:132px;top:14px;z-index:6;display:none;width:52px;height:42px;border-radius:21px;border:2px solid #fff8;background:#0007;color:#fff;font:700 11px Arial">LOCK</button>');
 $('bLock').addEventListener('pointerdown',e=>{e.preventDefault();toggleLock()});
 addEventListener('keydown',e=>{if(e.code==='KeyL'&&started&&!paused&&!shopOpen&&document.activeElement.tagName!=='INPUT')toggleLock()});
