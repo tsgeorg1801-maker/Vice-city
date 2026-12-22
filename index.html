@@ -2032,10 +2032,10 @@ conv:[['soda',.4],['apple',.25],['soda-can',.25],['carton-small',.35],['loaf',.3
 cafe:[['cup',.25],['cupcake',.25],['cookie',.2],['loaf',.3],['cup',.25],['cupcake',.25]],
 pizza:[['pizza-box',.2],['s_pizza',.3],['pizza-box',.2],['soda',.4],['s_pizza',.3]],
 hotdog:[['s_hotdog',.3],['burger-cheese',.3],['soda-can',.25],['s_hotdog',.3],['burger-double',.3]]};
-SET.burger=SET.hotdog;SET.food=SET.hotdog;
+SET.burger=SET.hotdog;SET.food=SET.hotdog;SET.cloth=SET.clothes;SIN.cloth=SIN.clothes;SIN.food=SIN.hotdog;
 const grp={};
 function props(k){const key=SET[k]?k:'conv';if(grp[key])return grp[key];const G=new THREE.Group(),L=SET[key];let n=0;
- for(const x of[-6.4,6.4])for(let kk=0;kk<3;kk++)for(let i=0;i<5;i++){const a=L[(n++)%L.length],g=R6fit(a[0],key==='gun'?{l:a[1],lg:true}:{h:a[1]});if(!g)continue;g.position.set(SX+x,.65+kk*.9,SZ-4+i*2+(kk%2?.8:0));g.rotation.y=key==='gun'?0:(x<0?Math.PI/2:-Math.PI/2);G.add(g)}
+ for(const x of[-6.4,6.4])for(let kk=0;kk<3;kk++)for(let i=0;i<5;i++){const a=L[(n++)%L.length],g=R6fit(a[0],key==='gun'?{l:a[1],lg:true}:/pizza/.test(a[0])?{l:.55}:{h:a[1]});if(!g)continue;g.position.set(SX+x,.65+kk*.9,SZ-4+i*2+(kk%2?.8:0));g.rotation.y=key==='gun'?0:(x<0?Math.PI/2:-Math.PI/2);G.add(g)}
  if(key==='clothes'||key==='conv'){const nm=key==='clothes'?'s_mannequin':'s_canfridge',hh=key==='clothes'?1.8:1.9;for(const x of[-3.5,3.5]){const m=R6fit(nm,{h:hh});if(m){m.position.set(SX+x,0,SZ-4.5);G.add(m)}}}
  scene.add(G);grp[key]=G;return G}
 const e0=enterShopInt;enterShopInt=function(k){e0(k);try{Object.values(grp).forEach(g=>g.visible=false);const g=props(k);if(g)g.visible=true}catch(e){}};
