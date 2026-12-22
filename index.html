@@ -2105,6 +2105,11 @@ const m0=mpSet;mpSet=function(a){const r=MP.rem[a[0]];if(r){if(typeof a[4]==='st
 const t0=mpTick;mpTick=function(dt){t0(dt);if(!MP.on)return;for(const id in MP.rem){const r=MP.rem[id];if(r.pass!=null&&r.pass!==null)r.m.visible=false}};
 const d1=mpDel;mpDel=function(id){if(pl.pass!=null&&String(pl.pass)===String(id))leave(MP.rem[id]);d1(id)};
 const told={};setInterval(()=>{if(!MP.on||!started||pl.car||pl.pass!=null||shopOpen||inShop)return;const id=nearDrv();if(id!=null&&performance.now()-(told[id]||0)>9000&&seats(id)<3){told[id]=performance.now();toast('Press F to ride with '+nm(id))}},600)}
+/* ===== R16: dying clears the police that were after you ===== */
+{const r0=respawn;respawn=function(){for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.kind==='cop'||c.blk){if(pl.car===c)continue;scene.remove(c.mesh);cars.splice(i,1)}}
+ for(const q of footCops)scene.remove(q.m);footCops.length=0;
+ if(heli.on||heli.m&&heli.m.visible){heli.on=0;heli.dead=0;heli.cool=30;if(heli.m){heli.m.visible=false;heli.m.rotation.set(0,0,0)}}
+ r0()}}
 shadeAll();applyQ();Math.random=__R0;
 let last=performance.now();
 (function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started){if(shopOpen||paused||mapOpen)vsEngineStop();if(!shopOpen&&!paused&&!mapOpen){tt+=dt;update(dt)}}else{const a=now/7000;cam.position.set(W/2+Math.cos(a)*170,55,W/2+Math.sin(a)*170);cam.lookAt(W/2,8,W/2)}envUpdate();skyMesh.position.copy(cam.position);ren.render(scene,cam);requestAnimationFrame(frame)})(last);
