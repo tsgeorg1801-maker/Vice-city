@@ -875,7 +875,7 @@ function footUpdate(dt,s){const f=focus();
  footT-=dt;if(s>=2&&footCops.length<[0,0,2,3,4,6][s]&&footT<=0){footT=2.5;for(let t=0;t<12;t++){const r=roadPt(),d=Math.hypot(r.x-f.x,r.z-f.z);if(d>45&&d<90){{const cm=man(0x1b3a8a),cw=makeWeapon(1);mountW(cw,cm.userData.a[3]);cw.visible=true;footCops.push({m:cm,x:r.x,z:r.z,hp:3,fire:1.5,a:0,fc:1,dead:0})}break}}}}
 function copLogic(dt){const s=stars(),f=focus();let n=0,near=0;
  for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.kind!=='cop')continue;const d=Math.hypot(c.x-f.x,c.z-f.z);n++;
-  if(s<=0){if(d>110){scene.remove(c.mesh);cars.splice(i,1)}else c.kind='traffic';continue}
+  if(s<=0){if(d>110||(c.offT=(c.offT||0)+dt)>2){scene.remove(c.mesh);cars.splice(i,1)}continue}
   if(d<45)near++;if(pl.dead)continue;
   if(!pl.car&&d<7)pl.hp-=12*dt;
   if(s>=3&&d<28){if(pl.car)pl.car.hp-=3*dt;else pl.hp-=2*dt}}
