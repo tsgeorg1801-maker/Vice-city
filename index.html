@@ -862,6 +862,7 @@ function heliUpdate(dt,s){const f=focus(),m=heli.m;heli.cool-=dt;
  if(heli.dead){heli.y-=dt*22;m.rotation.z+=dt*3;m.rotation.y+=dt*2;m.position.set(heli.x,heli.y,heli.z);if(heli.y<1){heli.on=0;heli.cool=60;m.visible=false;m.rotation.set(0,0,0)}return}
  let tx,tz,ty;if(s<5){tx=f.x+Math.cos(heli.ang)*400;tz=f.z+Math.sin(heli.ang)*400;ty=70}else{heli.ang+=dt*.3;tx=f.x+Math.cos(heli.ang)*30;tz=f.z+Math.sin(heli.ang)*30;ty=26}
  const dx=tx-heli.x,dz=tz-heli.z,dd=Math.hypot(dx,dz)||1,sp=Math.min(38,dd*1.1);heli.x+=dx/dd*sp*dt;heli.z+=dz/dd*sp*dt;heli.y+=(ty-heli.y)*Math.min(1,dt*.8);
+ for(const b of bldg)if(Math.abs(heli.x-b.x)<8.5&&Math.abs(heli.z-b.z)<8.5&&heli.y<b.h+1){heli.dead=1;toast('Police helicopter crashed into a building!');vsSfx('crash');m.position.set(heli.x,heli.y,heli.z);return}
  if(s<5&&Math.hypot(heli.x-f.x,heli.z-f.z)>340){heli.on=0;heli.cool=20;m.visible=false;return}
  m.position.set(heli.x,heli.y,heli.z);let dh=Math.atan2(s>=5?f.x-heli.x:dx,s>=5?f.z-heli.z:dz)-m.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));m.rotation.y+=dh*Math.min(1,dt*1.5);
  if(s>=5){heli.fire-=dt;const d=Math.hypot(f.x-heli.x,f.z-heli.z);if(heli.fire<=0&&d<90&&!pl.dead){heli.fire=.4;tline(heli.x,heli.y-1,heli.z,f.x+R(-2,2),1+R(0,1),f.z+R(-2,2));vsSfx('gun');if(Math.random()<.45){if(pl.car)pl.car.hp-=4;else pl.hp-=5}}}}
