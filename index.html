@@ -2087,6 +2087,24 @@ const pu0=punch;punch=function(){const ok=!pl.car&&pl.cd<=0&&!pl.dead&&pl.x<900;
 /* my death -> tell everyone who did it */
 let wasD=false;const u0=update;update=function(dt){u0(dt);if(MP.on){const d=!!pl.dead;if(d&&!wasD){const ok=pl.lastAtk!=null&&performance.now()-(pl.lastAtkT||0)<10000;if(ok){send('x|'+pl.lastAtk+'|'+MP.me+'|');mpEvtIn(MP.me,'x|'+pl.lastAtk+'|'+MP.me+'|')}else toast(nm(MP.me)+' died')}if(!d&&wasD)pl.lastAtk=null;wasD=d}};
 }
+/* ===== R15: multiplayer passengers - ride in another player's car ===== */
+{pl.pass=null;
+const nm=id=>(MP.rem[id]&&MP.rem[id].n)||'Player';
+function nearDrv(){let b=null,bd=4.8;for(const id in MP.rem){const r=MP.rem[id];if(!r.car||r.x<-400)continue;const d=Math.hypot(r.x-pl.x,r.z-pl.z);if(d<bd){bd=d;b=id}}return b}
+function seats(id){let n=0;for(const k in MP.rem)if(String(MP.rem[k].pass)===String(id))n++;return n}
+function leave(r){const id=pl.pass;pl.pass=null;pl.mesh.visible=true;if(r){pl.x=r.x+Math.cos(r.h)*2.6;pl.z=r.z-Math.sin(r.h)*2.6;pl.h=r.h}else{pl.x+=2.6}toast('You got out')}
+const i0=interact;interact=function(){if(MP.on&&started&&!pl.dead&&!shopOpen){
+  if(pl.pass!=null){leave(MP.rem[pl.pass]);return}
+  if(!pl.car&&!inShop){const id=nearDrv();if(id!=null){let bl=4.8;for(const c of cars){if(c.dead||c.mpAway)continue;bl=Math.min(bl,Math.hypot(c.x-pl.x,c.z-pl.z))}
+   if(Math.hypot(MP.rem[id].x-pl.x,MP.rem[id].z-pl.z)<=bl){if(seats(id)>=3){toast('No free seat');return}pl.pass=id;toast('Riding with '+nm(id)+' - F to get out');vsSfx('doorClose');return}}}}
+ i0()};
+const w0=walk;walk=function(dt){if(pl.pass!=null){const r=MP.rem[pl.pass];if(!r||!r.car||pl.dead){leave(r);return}pl.x=r.x;pl.z=r.z;pl.h=r.h;pl.spd=0;pl.mesh.visible=false;return}w0(dt)};
+const u1=update;update=function(dt){u1(dt);if(pl.pass!=null)pl.mesh.visible=false};
+const s0=mpState;mpState=function(){const a=s0();if(pl.pass!=null&&!pl.car){a[1]=Math.round(pl.x*10)/10;a[2]=Math.round(pl.z*10)/10;a[4]='@'+pl.pass;a[5]=0}return a};
+const m0=mpSet;mpSet=function(a){const r=MP.rem[a[0]];if(r){if(typeof a[4]==='string'&&a[4][0]==='@'){r.pass=a[4].slice(1);a=a.slice();a[4]=''}else r.pass=null}m0(a)};
+const t0=mpTick;mpTick=function(dt){t0(dt);if(!MP.on)return;for(const id in MP.rem){const r=MP.rem[id];if(r.pass!=null&&r.pass!==null)r.m.visible=false}};
+const d1=mpDel;mpDel=function(id){if(pl.pass!=null&&String(pl.pass)===String(id))leave(MP.rem[id]);d1(id)};
+const told={};setInterval(()=>{if(!MP.on||!started||pl.car||pl.pass!=null||shopOpen||inShop)return;const id=nearDrv();if(id!=null&&performance.now()-(told[id]||0)>9000&&seats(id)<3){told[id]=performance.now();toast('Press F to ride with '+nm(id))}},600)}
 shadeAll();applyQ();Math.random=__R0;
 let last=performance.now();
 (function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started){if(shopOpen||paused||mapOpen)vsEngineStop();if(!shopOpen&&!paused&&!mapOpen){tt+=dt;update(dt)}}else{const a=now/7000;cam.position.set(W/2+Math.cos(a)*170,55,W/2+Math.sin(a)*170);cam.lookAt(W/2,8,W/2)}envUpdate();skyMesh.position.copy(cam.position);ren.render(scene,cam);requestAnimationFrame(frame)})(last);
